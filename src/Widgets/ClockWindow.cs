@@ -50,6 +50,7 @@ sealed partial class ClockWindow : SbWindow
         ClockData.Changed -= OnData;
         Holidays.Changed -= OnHol;
         Chime.Stop();
+        FreeLives();
         base.OnFormClosed(e);
     }
 
@@ -92,21 +93,67 @@ sealed partial class ClockWindow : SbWindow
     static readonly string[] DeskKinds = { "clock", "analog", "calendar", "clockcal" };
     static readonly string[] DeskNames = { L.T("Цифровий"), L.T("Стрілковий"), L.T("Календар"), L.T("Час + календар") };
 
-    Bitmap[] previews;
-    protected override void ThemeUpdated() { previews = null; }
+    // живі мініатюри: годинники на стіл і варіанти позначень стрілкового (без вікон; кадр - лише коли щось змінилось)
+    DeskClock.Live[] lives, numLives;
+    DeskSpec[] liveSpecs;
+    protected override void ThemeUpdated() { ResetLives(); }
     int deskPick;
+
+    void ResetLives()
+    {
+        if (lives != null) foreach (DeskClock.Live l in lives) l.Reset();
+        if (numLives != null) foreach (DeskClock.Live l in numLives) l.Reset();
+    }
+
+    void FreeLives()
+    {
+        if (lives != null) foreach (DeskClock.Live l in lives) l.Dispose();
+        if (numLives != null) foreach (DeskClock.Live l in numLives) l.Dispose();
+        lives = numLives = null;
+    }
+
+    void MakeLives()
+    {
+        if (lives != null) return;
+        liveSpecs = new DeskSpec[DeskKinds.Length];
+        lives = new DeskClock.Live[DeskKinds.Length];
+        for (int i = 0; i < DeskKinds.Length; i++)
+        {
+            DeskSpec s = new DeskSpec();
+            s.Kind = DeskKinds[i];
+            s.Opacity = 100;
+            s.Numbers = ClockData.AnalogNumbers;
+            liveSpecs[i] = s;
+            lives[i] = new DeskClock.Live(s);
+        }
+        numLives = new DeskClock.Live[4];
+        for (int i = 0; i < 4; i++)
+        {
+            DeskSpec s = new DeskSpec();
+            s.Kind = "analog";
+            s.Opacity = 100;
+            s.Numbers = i;
+            numLives[i] = new DeskClock.Live(s);
+        }
+    }
+
+    // кадр мініатюри по центру прямокутника зі збереженням пропорцій
+    static void DrawFit(Graphics g, Bitmap b, Rectangle ir)
+    {
+        if (b == null || ir.Width <= 0 || ir.Height <= 0) return;
+        float k = Math.Min(ir.Width / (float)b.Width, ir.Height / (float)b.Height);
+        int w = (int)(b.Width * k), h = (int)(b.Height * k);
+        g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+        g.DrawImage(b, new Rectangle(ir.X + (ir.Width - w) / 2, ir.Y + (ir.Height - h) / 2, w, h));
+    }
 
     // галерея тем годинника для робочого столу
     void PaintDeskGallery(Graphics g, Rectangle r)
     {
         TxtL(g, L.T("Годинники на робочий стіл"), FB, new Rectangle(r.X, r.Y, r.Width, Px(28)), P.Fg);
-        if (previews == null)
-        {
-            previews = new Bitmap[DeskKinds.Length];
-            for (int i = 0; i < DeskKinds.Length; i++) try { previews[i] = DeskClock.Preview(DeskKinds[i]); } catch (Exception skipEx) { SbLog.Skip(skipEx); }
-        }
+        MakeLives();
         int y = r.Y + Px(34);
-        int numH = Px(38);              // рядок «Цифри» під плитками (активний для стрілкового)
+        int numH = Px(54);              // рядок «Позначення» під плитками: варіанти стрілкового з живими мініатюрами
         int gap = Px(8), tw = (r.Width - gap * 3) / 4, th = r.Bottom - y - numH;
         for (int i = 0; i < DeskKinds.Length; i++)
         {
@@ -117,38 +164,33 @@ sealed partial class ClockWindow : SbWindow
                 using (GraphicsPath gp = Util.Round(tr, P.Rad))
                 using (Pen pn = new Pen(P.Acc, Math.Max(1.5f, Px(2)))) g.DrawPath(pn, gp);
             Rectangle ir = new Rectangle(tr.X + Px(6), tr.Y + Px(6), tr.Width - Px(12), tr.Height - Px(26));
-            if (previews[i] != null)
-            {
-                float k = Math.Min(ir.Width / (float)previews[i].Width, ir.Height / (float)previews[i].Height);
-                int w = (int)(previews[i].Width * k), h = (int)(previews[i].Height * k);
-                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-                g.DrawImage(previews[i], new Rectangle(ir.X + (ir.Width - w) / 2, ir.Y + (ir.Height - h) / 2, w, h));
-            }
+            try { DrawFit(g, lives[i].Frame(), ir); } catch (Exception skipEx) { SbLog.Skip(skipEx); }
             TxtC(g, DeskNames[i], FS, new Rectangle(tr.X, tr.Bottom - Px(20), tr.Width, Px(18)), sel ? P.Fg : P.Sub);
             int k2 = i;
             Hot(tr, delegate { deskPick = k2; });
         }
 
-        // цифри стрілкового годинника: вибираються, коли вибрано «Стрілковий»
-        bool analog = DeskKinds[deskPick] == "analog";
-        int ny = r.Bottom - numH + Px(8);
-        TxtL(g, L.T("Цифри"), FS, new Rectangle(r.X, ny, Px(60), Px(28)), analog ? P.Fg : Util.Blend(P.Bg, P.Sub, 0.6f));
+        // позначення стрілкового годинника: кожен варіант - з живою мініатюрою; вибір одразу показує «Стрілковий»
+        int ch = Px(44), ny = r.Bottom - ch;
+        int lw = Math.Max(Px(70), TextRenderer.MeasureText(L.T("Позначення"), FS).Width + Px(10));
+        TxtL(g, L.T("Позначення"), FS, new Rectangle(r.X, ny, lw, ch), P.Sub);
         string[] nn = { L.T("Без цифр"), "12 · 3 · 6 · 9", "1–12", L.T("1–12 і 13–24") };
-        int nx = r.X + Px(60), nw = (r.Right - nx - gap * 3) / 4;
+        int nx = r.X + lw, nw = (r.Right - nx - gap * 3) / 4;
         for (int i = 0; i < nn.Length; i++)
         {
             int k = i;
-            Rectangle cr = new Rectangle(nx + i * (nw + gap), ny, nw, Px(28));
-            if (analog)
-                Chip(g, cr, nn[i], ClockData.AnalogNumbers == i, delegate { ClockData.SetAnalogNumbers(k); previews = null; Invalidate(); });
-            else
+            Rectangle cr = new Rectangle(nx + i * (nw + gap), ny, nw, ch);
+            bool sel = ClockData.AnalogNumbers == i;
+            Chip(g, cr, "", sel, delegate
             {
-                // неактивні: лише показують вибране, натиснути не можна
-                bool on = ClockData.AnalogNumbers == i;
-                using (SolidBrush b = new SolidBrush(on ? Util.Blend(P.Bg, P.Acc, 0.16f) : Util.Blend(P.Bg, P.Card, 0.5f)))
-                    Util.FillRound(g, b, cr, Math.Min(P.Rad, cr.Height / 2));
-                TxtC(g, nn[i], FS, cr, Util.Blend(P.Bg, P.Sub, 0.6f));
-            }
+                ClockData.SetAnalogNumbers(k);
+                if (liveSpecs != null) liveSpecs[1].Numbers = k;
+                deskPick = 1;
+                Invalidate();
+            });
+            int ps = ch - Px(6);
+            try { DrawFit(g, numLives[i].Frame(), new Rectangle(cr.X + Px(4), cr.Y + Px(3), ps, ps)); } catch (Exception skipEx) { SbLog.Skip(skipEx); }
+            TxtL(g, nn[i], sel ? FB : FS, new Rectangle(cr.X + ps + Px(8), cr.Y, cr.Right - cr.X - ps - Px(10), ch), sel ? P.Fg : P.Sub);
         }
     }
 
@@ -173,7 +215,7 @@ sealed partial class ClockWindow : SbWindow
         string dl = now.ToString("dddd, d MMMM yyyy", Widgets.UK);
         dl = char.ToUpper(dl[0]) + dl.Substring(1) + L.T(" · тиждень ") + Widgets.Week(now);
         TxtC(g, dl, F, new Rectangle(r.X, r.Y + Px(56), r.Width, Px(22)), P.Sub);
-        int off = Px(88), gh = Px(178);
+        int off = Px(88), gh = Px(194);
         PaintCalendar(g, new Rectangle(r.X, r.Y + off, r.Width, r.Height - off - gh - Px(10)));
         PaintDeskGallery(g, new Rectangle(r.X, r.Bottom - gh, r.Width, gh));
     }

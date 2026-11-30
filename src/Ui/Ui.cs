@@ -134,6 +134,10 @@ static class Ico
                 case "check":
                     g.DrawLines(p, new PointF[] { new PointF(cx - h * 0.65f, cy + h * 0.05f), new PointF(cx - h * 0.15f, cy + h * 0.55f), new PointF(cx + h * 0.7f, cy - h * 0.5f) });
                     break;
+                case "power":   // вимкнення: розірване коло й риска
+                    g.DrawArc(p, cx - h * 0.72f, cy - h * 0.64f, h * 1.44f, h * 1.44f, -55, 290);
+                    g.DrawLine(p, cx, cy - h * 0.88f, cx, cy - h * 0.08f);
+                    break;
                 case "trash":
                     g.DrawLine(p, cx - h * 0.75f, cy - h * 0.55f, cx + h * 0.75f, cy - h * 0.55f);
                     g.DrawLine(p, cx - h * 0.25f, cy - h * 0.8f, cx + h * 0.25f, cy - h * 0.8f);

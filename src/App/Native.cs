@@ -166,6 +166,30 @@ static class Nat
 {
     public static bool Is64 { get { return IntPtr.Size == 8; } }
 
+    // увімкнути привілей у токені власного процесу (SeShutdownPrivilege для вимкнення й сну, SeIncreaseQuotaPrivilege
+    // для запуску від імені користувача): у токені він є, але вимкнений
+    [StructLayout(LayoutKind.Sequential)] struct LUID_ATTR { public long Luid; public int Attr; }
+    [StructLayout(LayoutKind.Sequential)] struct TOKEN_PRIV { public int Count; public LUID_ATTR P; }
+    [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool LookupPrivilegeValue(string sys, string name, out long luid);
+    [DllImport("advapi32.dll", SetLastError = true)] static extern bool AdjustTokenPrivileges(IntPtr tok, bool all, ref TOKEN_PRIV np, int len, IntPtr prev, IntPtr ret);
+    [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+
+    public static bool EnablePrivilege(string name)
+    {
+        IntPtr tok;
+        if (!Win.OpenProcessToken(GetCurrentProcess(), 0x0020 | 0x0008, out tok)) return false;      // ADJUST_PRIVILEGES | QUERY
+        try
+        {
+            long luid;
+            if (!LookupPrivilegeValue(null, name, out luid)) return false;
+            TOKEN_PRIV tp = new TOKEN_PRIV();
+            tp.Count = 1; tp.P.Luid = luid; tp.P.Attr = 2;          // SE_PRIVILEGE_ENABLED
+            // успіх, лише якщо привілей справді призначено (інакше ERROR_NOT_ALL_ASSIGNED = 1300)
+            return AdjustTokenPrivileges(tok, false, ref tp, 0, IntPtr.Zero, IntPtr.Zero) && Marshal.GetLastWin32Error() == 0;
+        }
+        finally { Win.CloseHandle(tok); }
+    }
+
     // Стан «користувач зайнятий»: 2 = повноекранна програма/презентація, 3 = повноекранна D3D-гра, 4 = режим презентації
     // на передньому плані - власне вікно NeoBar (піпетка на весь екран тощо)
     public static bool ForegroundIsOwn()

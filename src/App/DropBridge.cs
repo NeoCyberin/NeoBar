@@ -505,27 +505,8 @@ static class UserLaunch
         return "";
     }
 
-    [StructLayout(LayoutKind.Sequential)] struct LUID_ATTR { public long Luid; public int Attr; }
-    [StructLayout(LayoutKind.Sequential)] struct TOKEN_PRIV { public int Count; public LUID_ATTR P; }
-    [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool LookupPrivilegeValue(string sys, string name, out long luid);
-    [DllImport("advapi32.dll", SetLastError = true)] static extern bool AdjustTokenPrivileges(IntPtr tok, bool all, ref TOKEN_PRIV np, int len, IntPtr prev, IntPtr ret);
-    [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
-
     // як у прикладі Microsoft (запуск від імені користувача робочого столу): увімкнути SeIncreaseQuotaPrivilege
-    static void Quota()
-    {
-        IntPtr tok;
-        if (!Win.OpenProcessToken(GetCurrentProcess(), 0x0020 | 0x0008, out tok)) return;      // ADJUST_PRIVILEGES | QUERY
-        try
-        {
-            long luid;
-            if (!LookupPrivilegeValue(null, "SeIncreaseQuotaPrivilege", out luid)) return;
-            TOKEN_PRIV tp = new TOKEN_PRIV();
-            tp.Count = 1; tp.P.Luid = luid; tp.P.Attr = 2;          // SE_PRIVILEGE_ENABLED
-            AdjustTokenPrivileges(tok, false, ref tp, 0, IntPtr.Zero, IntPtr.Zero);
-        }
-        finally { Win.CloseHandle(tok); }
-    }
+    static void Quota() { Nat.EnablePrivilege("SeIncreaseQuotaPrivilege"); }
 
     // процес користувача зі звичайними правами, чий токен беремо: Провідник (вікно робочого столу), а коли
     // Провідника немає (його перезапускають) - інший процес сеансу користувача без підвищення

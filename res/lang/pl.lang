@@ -8611,9 +8611,6 @@
 < Свята з інтернету вимкнено
 > Święta z internetu są wyłączone
 
-< Налаштування…
-> Ustawienia…
-
 < За темою панелі
 > Według motywu panelu
 
@@ -8754,9 +8751,6 @@
 
 < Годинники на робочий стіл
 > Zegary pulpitu
-
-< Цифри
-> Cyfry
 
 < Без цифр
 > Bez cyfr
@@ -11335,12 +11329,6 @@
 < Погода: зараз, погодинно й на кілька днів
 > Pogoda: teraz, godzinowo i na kilka dni
 
-< Відновити видалені файли…
-> Odzyskaj usunięte pliki…
-
-< Очистити Windows від сміття…
-> Oczyść Windows ze śmieci…
-
 < Датчики й температури в треї, критичні сповіщення, історія за добу, звіт після гри
 > Czujniki i temperatury w zasobniku, alerty krytyczne, historia dobowa, raport po grze
 
@@ -11931,3 +11919,120 @@
 
 < Термінал Windows
 > Terminal Windows
+
+< +15 хв
+> +15 min
+
+< {0} год
+> {0} godz.
+
+< {0} год {1} хв
+> {0} godz. {1} min
+
+< {0} за хвилину
+> {0} za minutę
+
+< {0} о {1}
+> {0} o {1}
+
+< {0} о {1} · ще {2}
+> {0} o {1} · zostało {2}
+
+< {0} хв
+> {0} min
+
+< Або о котрій (год:хв)
+> Lub o godzinie (gg:mm)
+
+< Вийти з сеансу
+> Wyloguj
+
+< Виконати зараз, не чекаючи таймера?
+> Wykonać teraz, bez czekania na minutnik?
+
+< Вимкнення
+> Zamknięcie
+
+< Вимкнути екран
+> Wyłącz ekran
+
+< Вихід із сеансу
+> Wylogowanie
+
+< Вкажіть час як год:хв, наприклад 23:30
+> Podaj godzinę jako gg:mm, np. 23:30
+
+< Гібернацію вимкнено в Windows. Увімкнути: powercfg /hibernate on (від імені адміністратора).
+> Hibernacja jest wyłączona w Windows. Włączenie: powercfg /hibernate on (jako administrator).
+
+< Гібернація
+> Hibernuj
+
+< Завершити роботу
+> Zamknij
+
+< Зараз
+> Teraz
+
+< Змінити користувача
+> Przełącz użytkownika
+
+< Клацніть тут, щоб скасувати
+> Kliknij tutaj, aby anulować
+
+< Комп'ютер запущено не в режимі UEFI - вхід у налаштування прошивки звідси недоступний.
+> Komputer nie został uruchomiony w trybie UEFI - ustawień oprogramowania układowego nie da się stąd otworzyć.
+
+< Комп'ютер перезавантажиться в меню розширеного запуску Windows (відновлення, безпечний режим). Незбережені дані в програмах Windows спершу попросить зберегти.
+> Komputer uruchomi się ponownie w menu zaawansowanego uruchamiania Windows (odzyskiwanie, tryb awaryjny). Windows najpierw poprosi o zapisanie niezapisanych danych w programach.
+
+< Комп'ютер перезавантажиться одразу в налаштування прошивки (UEFI). Незбережені дані в програмах Windows спершу попросить зберегти.
+> Komputer uruchomi się ponownie od razu w ustawieniach oprogramowania układowego (UEFI). Windows najpierw poprosi o zapisanie niezapisanych danych w programach.
+
+< Натисніть ще раз: «{0}»
+> Kliknij ponownie: „{0}”
+
+< Перезавантаження
+> Ponowne uruchomienie
+
+< Перезавантажити
+> Uruchom ponownie
+
+< Перезавантажити в UEFI (BIOS)
+> Uruchom ponownie w UEFI (BIOS)
+
+< Позначення
+> Oznaczenia
+
+< Розширені параметри запуску
+> Uruchamianie zaawansowane
+
+< Скасувати таймер
+> Anuluj minutnik
+
+< Сон
+> Uśpij
+
+< Таймер живлення скасовано
+> Minutnik zasilania anulowany
+
+< Таймер працює, поки відкрито NeoBar. Нічого не закривається примусово: програми з незбереженими даними Windows спершу попросить закрити.
+> Minutnik działa, dopóki NeoBar jest otwarty. Nic nie jest zamykane na siłę: Windows najpierw poprosi o zamknięcie programów z niezapisanymi danymi.
+
+< Таймер та інше…
+> Minutnik i więcej…
+
+< Час «{0}» минув, поки комп'ютер спав.
+> Czas „{0}” minął, gdy komputer był uśpiony.
+
+< Через
+> Za
+
+< Ще раз
+> Jeszcze raz?
+
+< Що зробити
+> Akcja
+
+< скасовано
+> anulowano

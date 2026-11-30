@@ -859,7 +859,8 @@ static class ProfileArt
         }
     }
 
-    // user - людина, power - вимкнення, switch - зміна профілю (дві людини зі стрілкою), edit - олівець
+    // user - людина, power - вимкнення, switch - зміна профілю (дві людини зі стрілкою), edit - олівець;
+    // для живлення: moon - сон, snow - гібернація, signout - вихід із сеансу, screen - вимкнути екран
     public static void Glyph(Graphics g, string key, RectangleF r, Color c)
     {
         SmoothingMode sm = g.SmoothingMode;
@@ -884,6 +885,46 @@ static class ProfileArt
                 case "power":
                     g.DrawArc(p, cx - s * 0.36f, cy - s * 0.32f, s * 0.72f, s * 0.72f, -55, 290);
                     g.DrawLine(p, cx, cy - s * 0.44f, cx, cy - s * 0.04f);
+                    break;
+                case "moon":
+                    Crescent(g, p, cx, cy, s);
+                    break;
+                case "snow":
+                    // сніжинка: три промені через центр, на кінцях - «гілочки»
+                    for (int i = 0; i < 3; i++)
+                    {
+                        double a = Math.PI / 2 + i * Math.PI / 3;
+                        float dx = (float)Math.Cos(a), dy = (float)Math.Sin(a), R = s * 0.42f;
+                        g.DrawLine(p, cx - dx * R, cy - dy * R, cx + dx * R, cy + dy * R);
+                        foreach (int sg in new int[] { 1, -1 })
+                        {
+                            float bx = cx + sg * dx * R * 0.62f, by = cy + sg * dy * R * 0.62f, b = s * 0.13f;
+                            for (int q = -1; q <= 1; q += 2)
+                            {
+                                double ba = a + (sg > 0 ? 0 : Math.PI) + q * Math.PI / 4;
+                                g.DrawLine(p, bx, by, bx + (float)Math.Cos(ba) * b, by + (float)Math.Sin(ba) * b);
+                            }
+                        }
+                    }
+                    break;
+                case "signout":
+                    // одвірок ліворуч і стрілка назовні праворуч
+                    g.DrawLines(p, new PointF[] { new PointF(cx + s * 0.02f, cy - s * 0.4f), new PointF(cx - s * 0.38f, cy - s * 0.4f), new PointF(cx - s * 0.38f, cy + s * 0.4f), new PointF(cx + s * 0.02f, cy + s * 0.4f) });
+                    g.DrawLine(p, cx - s * 0.12f, cy, cx + s * 0.42f, cy);
+                    g.DrawLines(p, new PointF[] { new PointF(cx + s * 0.25f, cy - s * 0.17f), new PointF(cx + s * 0.42f, cy), new PointF(cx + s * 0.25f, cy + s * 0.17f) });
+                    break;
+                case "timer":
+                    // секундомір: циферблат, кнопка згори, стрілка
+                    g.DrawEllipse(p, cx - s * 0.36f, cy - s * 0.26f, s * 0.72f, s * 0.72f);
+                    g.DrawLine(p, cx, cy - s * 0.26f, cx, cy - s * 0.38f);
+                    g.DrawLine(p, cx - s * 0.1f, cy - s * 0.42f, cx + s * 0.1f, cy - s * 0.42f);
+                    g.DrawLine(p, cx, cy + s * 0.1f, cx + s * 0.13f, cy - s * 0.04f);
+                    break;
+                case "screen":
+                    // монітор із підставкою; екран порожній - вимкнений
+                    g.DrawRectangle(p, cx - s * 0.42f, cy - s * 0.34f, s * 0.84f, s * 0.54f);
+                    g.DrawLine(p, cx, cy + s * 0.2f, cx, cy + s * 0.36f);
+                    g.DrawLine(p, cx - s * 0.2f, cy + s * 0.38f, cx + s * 0.2f, cy + s * 0.38f);
                     break;
                 case "edit":
                 {
@@ -923,5 +964,33 @@ static class ProfileArt
             }
         }
         g.SmoothingMode = sm;
+    }
+
+    // місяць-серп контуром: дуга великого кола, з якого «вирізано» менше коло, зсунуте вгору-праворуч
+    static void Crescent(Graphics g, Pen p, float cx, float cy, float s)
+    {
+        float r1 = s * 0.4f, x1 = cx - s * 0.03f, y1 = cy + s * 0.03f;
+        float r2 = s * 0.31f, x2 = x1 + s * 0.22f, y2 = y1 - s * 0.2f;
+        double dx = x2 - x1, dy = y2 - y1, d = Math.Sqrt(dx * dx + dy * dy);
+        double a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.Sqrt(Math.Max(0, r1 * r1 - a * a));
+        double mx = x1 + a * dx / d, my = y1 + a * dy / d;
+        PointF pa = new PointF((float)(mx + h * dy / d), (float)(my - h * dx / d)), pb = new PointF((float)(mx - h * dy / d), (float)(my + h * dx / d));
+        Func<float, float, PointF, float> ang = delegate (float ox, float oy, PointF q) { return (float)(Math.Atan2(q.Y - oy, q.X - ox) * 180 / Math.PI); };
+        Func<float, float> norm = delegate (float v) { v %= 360f; return v < 0 ? v + 360f : v; };
+        // велика дуга: від A до B тим боком, де НЕМАЄ меншого кола
+        float a1 = ang(x1, y1, pa), b1 = ang(x1, y1, pb), toC2 = ang(x1, y1, new PointF(x2, y2));
+        float sw1 = norm(b1 - a1);
+        if (norm(toC2 - a1) < sw1) sw1 -= 360f;
+        // мала дуга: від B назад до A тим боком, що всередині великого кола
+        float a2 = ang(x2, y2, pb), b2 = ang(x2, y2, pa), toC1 = ang(x2, y2, new PointF(x1, y1));
+        float sw2 = norm(b2 - a2);
+        if (norm(toC1 - a2) >= sw2) sw2 -= 360f;
+        using (GraphicsPath gp = new GraphicsPath())
+        {
+            gp.AddArc(x1 - r1, y1 - r1, r1 * 2, r1 * 2, a1, sw1);
+            gp.AddArc(x2 - r2, y2 - r2, r2 * 2, r2 * 2, a2, sw2);
+            gp.CloseFigure();
+            g.DrawPath(p, gp);
+        }
     }
 }

@@ -901,9 +901,8 @@ static class Widgets
                     else if (Dice.Total) tl = Dice.Sum(dv).ToString();
                     else tl = "x" + n;
                 }
-                // об'ємний кубик; поки летить (кидок видно на екрані) - повернутий іншим боком і з «?»
-                float spin = Dice.Rolling ? 0.6f : 0f;
-                Dice.DrawDie3D(g, new RectangleF(inner.X + (w - s) / 2f, inner.Y + h * 0.04f, s, s), tv, face, ink, font.FontFamily, tl, spin);
+                using (Font nf = FitFont(font, "88", s * 0.55f, (int)(s * 0.86f), FontStyle.Bold))
+                    Dice.DrawDie(g, new RectangleF(inner.X + (w - s) / 2f, inner.Y + h * 0.05f, s, s), tv, face, ink, nf, tl);
                 // підпис: тип кубика (к4, к6, к20…) - однаково для всіх; число - на самому кубику
                 string dk = Dice.Locked ? L.T("Кубик") : (n > 1 ? n + L.T("к") + Dice.Faces : L.T("к") + Dice.Faces);
                 string cap = Dice.Rolling ? "…" : (lab ? Dice.LabelOf(dv[0])

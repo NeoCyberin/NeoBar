@@ -665,9 +665,7 @@ sealed partial class ClockWindow
             }
         }
         string st = Holidays.Online ? (Holidays.Status.Length > 0 ? Holidays.Status : L.T("Свята: ") + Holidays.CountryName(Holidays.Cc(c))) : L.T("Свята з інтернету вимкнено");
-        TxtL(g, st, FS, new Rectangle(r.X, r.Bottom - Px(20), r.Width - Px(150), Px(20)), P.Sub);
-        if (Tab == 0)
-            Btn(g, new Rectangle(r.Right - Px(140), r.Bottom - Px(24), Px(140), Px(28)), L.T("Налаштування…"), delegate { Bar.OpenSettingsTab(SettingsForm.PgPlace); }, 0, true);
+        TxtL(g, st, FS, new Rectangle(r.X, r.Bottom - Px(20), r.Width, Px(20)), P.Sub);
     }
 
     void SaveNew()

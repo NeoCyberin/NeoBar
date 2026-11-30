@@ -449,6 +449,13 @@ sealed partial class NeoBar
     // ---------- закріпити / автосховок ----------
 
     public void TogglePinMode() { TogglePin(); }
+
+    // зберегти все перед вимкненням чи виходом із сеансу (Windows може не дочекатися закриття панелі)
+    public void SaveState()
+    {
+        try { Store.Save(cfgPath, cfg, entries); } catch (Exception skipEx) { SbLog.Skip(skipEx); }
+        try { Notes.Flush(); } catch (Exception skipEx) { SbLog.Skip(skipEx); }
+    }
     public void OpenSettingsTab(int tab) { OpenSettings(null, tab); }
     public void OpenSettingsAt(Entry e) { if (e != null) OpenSettings(e, 0); else OpenSettings(null, SettingsForm.PgItems); }
 

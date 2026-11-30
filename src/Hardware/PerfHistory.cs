@@ -15,7 +15,22 @@ sealed partial class PerfWindow
     bool anDay;
     readonly List<Rectangle> hsPlots = new List<Rectangle>();
 
-    sealed class HsLine { public string Name; public Color C; public Func<HistPoint, float> V; public string Unit; }
+    sealed class HsLine { public string Name; public Color C; public Func<HistPoint, float> V; public string Unit; public bool Dash; }
+
+    // Кольори ліній не від теми (акцент і «увага» в багатьох тем обидва жовті-помаранчеві): сталі й різні за відтінком -
+    // процесор синій, відеокарта помаранчева, пам'ять зелена, відеопам'ять фіолетова (ще й пунктиром);
+    // на світлій картці - темніші варіанти тих самих відтінків
+    Color HsColor(int i)
+    {
+        bool dark = P.Card.GetBrightness() < 0.5f;
+        switch (i)
+        {
+            case 0: return dark ? Color.FromArgb(90, 169, 255) : Color.FromArgb(31, 111, 209);
+            case 1: return dark ? Color.FromArgb(255, 138, 61) : Color.FromArgb(214, 92, 20);
+            case 2: return dark ? Color.FromArgb(76, 212, 135) : Color.FromArgb(28, 150, 82);
+            default: return dark ? Color.FromArgb(192, 140, 255) : Color.FromArgb(132, 76, 214);
+        }
+    }
 
     void PaintHistory(Graphics g, Rectangle r)
     {
@@ -44,15 +59,15 @@ sealed partial class PerfWindow
         int h = (r.Height - (top - r.Y) - gap - Px(28)) / 2;
         HsLine[] temps =
         {
-            new HsLine { Name = L.T("Процесор"), C = P.Warn, V = delegate (HistPoint p) { return p.CpuT; }, Unit = " °C" },
-            new HsLine { Name = L.T("Відеокарта"), C = P.Acc, V = delegate (HistPoint p) { return p.GpuT; }, Unit = " °C" },
+            new HsLine { Name = L.T("Процесор"), C = HsColor(0), V = delegate (HistPoint p) { return p.CpuT; }, Unit = " °C" },
+            new HsLine { Name = L.T("Відеокарта"), C = HsColor(1), V = delegate (HistPoint p) { return p.GpuT; }, Unit = " °C" },
         };
         HsLine[] loads =
         {
-            new HsLine { Name = L.T("Процесор"), C = P.Warn, V = delegate (HistPoint p) { return p.Cpu; }, Unit = " %" },
-            new HsLine { Name = L.T("Відеокарта"), C = P.Acc, V = delegate (HistPoint p) { return p.Gpu; }, Unit = " %" },
-            new HsLine { Name = L.T("Пам'ять"), C = P.Good, V = delegate (HistPoint p) { return p.Ram; }, Unit = " %" },
-            new HsLine { Name = L.T("Відеопам'ять"), C = Util.Blend(P.Fg, P.Acc, 0.4f), V = delegate (HistPoint p) { return p.Vram; }, Unit = " %" },
+            new HsLine { Name = L.T("Процесор"), C = HsColor(0), V = delegate (HistPoint p) { return p.Cpu; }, Unit = " %" },
+            new HsLine { Name = L.T("Відеокарта"), C = HsColor(1), V = delegate (HistPoint p) { return p.Gpu; }, Unit = " %" },
+            new HsLine { Name = L.T("Пам'ять"), C = HsColor(2), V = delegate (HistPoint p) { return p.Ram; }, Unit = " %" },
+            new HsLine { Name = L.T("Відеопам'ять"), C = HsColor(3), V = delegate (HistPoint p) { return p.Vram; }, Unit = " %", Dash = true },
         };
         HsChart(g, new Rectangle(r.X, top, r.Width, h), L.T("Температури"), temps, pts, ev, t0, t1, false);
         HsChart(g, new Rectangle(r.X, top + h + gap, r.Width, h), L.T("Навантаження"), loads, pts, ev, t0, t1, true);
@@ -69,8 +84,12 @@ sealed partial class PerfWindow
             int tw = TextRenderer.MeasureText(lines[i].Name, FS).Width;
             lx -= tw + Px(4);
             TxtL(g, lines[i].Name, FS, new Rectangle(lx, box.Y + Px(6), tw + Px(4), Px(22)), P.Sub);
-            lx -= Px(14);
-            using (SolidBrush b = new SolidBrush(lines[i].C)) g.FillRectangle(b, lx, box.Y + Px(15), Px(10), Px(3));
+            lx -= Px(18);
+            using (SolidBrush b = new SolidBrush(lines[i].C))
+            {
+                if (lines[i].Dash) { g.FillRectangle(b, lx, box.Y + Px(15), Px(5), Px(3)); g.FillRectangle(b, lx + Px(8), box.Y + Px(15), Px(6), Px(3)); }
+                else g.FillRectangle(b, lx, box.Y + Px(15), Px(14), Px(3));
+            }
             lx -= Px(10);
         }
         Rectangle pl = new Rectangle(box.X + Px(52), box.Y + Px(34), box.Width - Px(64), box.Height - Px(58));
@@ -106,8 +125,9 @@ sealed partial class PerfWindow
         // лінії з розривами, де даних немає довше 3 хв
         g.SmoothingMode = SmoothingMode.AntiAlias;
         foreach (HsLine ln in lines)
-            using (Pen pen = new Pen(ln.C, Math.Max(1.5f, Px(1.6f))))
+            using (Pen pen = new Pen(ln.C, Math.Max(1.5f, Px(ln.Dash ? 1.4f : 1.8f))))
             {
+                if (ln.Dash) pen.DashPattern = new float[] { 3f, 2f };
                 List<PointF> seg = new List<PointF>();
                 DateTime prev = DateTime.MinValue;
                 foreach (HistPoint p in pts)
