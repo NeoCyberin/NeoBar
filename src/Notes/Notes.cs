@@ -260,6 +260,14 @@ static class Notes
         started = false;
     }
 
+    // незбережені зміни - на диск зараз (перед вимкненням комп'ютера)
+    public static void Flush()
+    {
+        if (!started || !dirty) return;
+        saveTimer.Stop();
+        Save();
+    }
+
     public static void Touch()
     {
         dirty = true;

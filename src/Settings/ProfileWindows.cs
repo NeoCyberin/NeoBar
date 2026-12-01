@@ -442,13 +442,94 @@ sealed class ProfileEdit : SbWindow
 }
 
 // ----------------------------------------------------------------------
-//  Вікно профілю біля аватара на панелі: налаштування, закріплення | зміна й видалення профілю | перезавантаження, вихід
+//  Вікно профілю біля аватара на панелі: налаштування, закріплення | зміна й видалення профілю | перезапуск і вихід
+//  з NeoBar | живлення комп'ютера (сон, гібернація, блокування, вихід, перезавантаження, вимкнення, таймер)
 // ----------------------------------------------------------------------
 sealed class ProfileWindow : SbWindow
 {
     bool busy;          // відкрито вікно зміни профілю - не закриватися
+    readonly Action onPower;
 
-    public ProfileWindow(NeoBar bar) : base(bar, L.T("Профіль"), 330, 460) { Glyph = "\uE77B"; }
+    // вихід, перезавантаження й вимкнення - лише другим натиском за кілька секунд (випадковий клік нічого не закриє)
+    static readonly Power.Act[] Tiles = { Power.Act.Sleep, Power.Act.Hibernate, Power.Act.Lock, Power.Act.SignOut, Power.Act.Restart, Power.Act.Shutdown };
+    int armed = -1;
+    DateTime armedAt;
+
+    public ProfileWindow(NeoBar bar) : base(bar, L.T("Профіль"), 360, 636)
+    {
+        Glyph = "\uE77B";
+        onPower = delegate { try { if (!IsDisposed && IsHandleCreated) BeginInvoke(new Action(Invalidate)); } catch (Exception skipEx) { SbLog.Skip(skipEx); } };
+        Power.Changed += onPower;
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        Power.Changed -= onPower;
+        base.OnFormClosed(e);
+    }
+
+    protected override void OnTick()
+    {
+        if (armed >= 0 && (DateTime.Now - armedAt).TotalSeconds > 4) { armed = -1; Invalidate(); }
+        else if (Power.Pending) Invalidate();
+    }
+
+    void TileClick(int i)
+    {
+        Power.Act a = Tiles[i];
+        if (Power.Drastic(a) && (armed != i || (DateTime.Now - armedAt).TotalSeconds > 4))
+        {
+            armed = i;
+            armedAt = DateTime.Now;
+            Invalidate();
+            return;
+        }
+        armed = -1;
+        Close();
+        Power.Do(a);
+    }
+
+    void PaintPower(Graphics g, Rectangle r, ref int y)
+    {
+        TxtL(g, L.T("Комп'ютер"), FS, new Rectangle(r.X + Px(6), y, r.Width - Px(12), Px(20)), P.Sub);
+        y += Px(22);
+        int gap = Px(6), tw = (r.Width - gap * 2) / 3, th = Px(58);
+        for (int i = 0; i < Tiles.Length; i++)
+        {
+            Power.Act a = Tiles[i];
+            Rectangle tr = new Rectangle(r.X + (i % 3) * (tw + gap), y + (i / 3) * (th + gap), tw, th);
+            bool can = Power.Can(a), h = can && Over(tr), arm = armed == i;
+            Color fill = arm ? Util.Blend(P.Bg, P.Bad, h ? 0.34f : 0.24f) : (h ? Util.Blend(P.Card, P.Fg, 0.08f) : P.Card);
+            using (SolidBrush b = new SolidBrush(can ? fill : Util.Blend(P.Bg, P.Card, 0.5f))) Util.FillRound(g, b, tr, Math.Min(P.Rad, Px(12)));
+            Color c = !can ? Util.Blend(P.Bg, P.Sub, 0.5f) : (arm ? P.Bad : (h ? P.Fg : Util.Blend(P.Sub, P.Fg, 0.4f)));
+            int isz = Px(20);
+            Power.DrawIcon(g, a, new RectangleF(tr.X + (tw - isz) / 2f, tr.Y + Px(9), isz, isz), c);
+            TxtC(g, arm ? L.T("Ще раз") : Power.Name(a), arm ? FB : FS, new Rectangle(tr.X + Px(2), tr.Y + Px(33), tr.Width - Px(4), Px(20)), can ? (arm ? P.Bad : P.Fg) : c);
+            int k = i;
+            if (can) Hot(tr, delegate { TileClick(k); });
+            else Tip(tr, Power.Why(a));
+            if (arm) Tip(tr, L.F("Натисніть ще раз: «{0}»", Power.Name(a)));
+        }
+        y += th * 2 + gap + Px(6);
+        // таймер: вікно «Живлення»; коли таймер іде - зворотний відлік і скасування тут же
+        Rectangle tr2 = new Rectangle(r.X, y, r.Width, Px(42));
+        if (Power.Pending)
+        {
+            Rectangle x = new Rectangle(tr2.Right - Px(38), tr2.Y + (tr2.Height - Px(30)) / 2, Px(30), Px(30));
+            Row(g, new Rectangle(tr2.X, tr2.Y, tr2.Width - Px(42), tr2.Height), "#timer", Power.Status(), false, OpenPower);
+            IconBtn(g, x, "close", delegate { Power.Cancel(); }, false);
+            Tip(x, L.T("Скасувати таймер"));
+        }
+        else Row(g, tr2, "#timer", L.T("Таймер та інше…"), false, OpenPower);
+        y += tr2.Height;
+    }
+
+    void OpenPower()
+    {
+        Point at = Location;
+        Close();
+        PowerWindow.Open(Bar, at);
+    }
 
     protected override void OnShown(EventArgs e) { base.OnShown(e); Activate(); }
 
@@ -485,7 +566,10 @@ sealed class ProfileWindow : SbWindow
         Row(g, new Rectangle(r.X, y, r.Width, rh), "trash", L.T("Видалити профіль"), true, delegate { Close(); Bar.DeleteProfile(); }); y += rh + Px(10);
         using (Pen lp = new Pen(P.Line, 1f)) g.DrawLine(lp, r.X + Px(6), y - Px(5), r.Right - Px(6), y - Px(5));
         Row(g, new Rectangle(r.X, y, r.Width, rh), "sync", L.T("Перезапустити NeoBar"), false, delegate { Close(); Bar.RestartApp(); }); y += rh + Px(2);
-        Row(g, new Rectangle(r.X, y, r.Width, rh), "#power", L.T("Вийти з NeoBar"), false, delegate { Close(); Bar.Close(); });
+        Row(g, new Rectangle(r.X, y, r.Width, rh), "close", L.T("Вийти з NeoBar"), false, delegate { Close(); Bar.Close(); }); y += rh + Px(10);
+        using (Pen lp = new Pen(P.Line, 1f)) g.DrawLine(lp, r.X + Px(6), y - Px(5), r.Right - Px(6), y - Px(5));
+        PaintPower(g, r, ref y);
+        FitTo(r, y, Px(300));
     }
 
     void Row(Graphics g, Rectangle r, string icon, string text, bool danger, Action click)

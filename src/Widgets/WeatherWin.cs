@@ -11,8 +11,9 @@ using System.Windows.Forms;
 sealed class WeatherWindow : SbWindow
 {
     int Pick { get { return Bar.Config.Fahrenheit ? 1 : 0; } }   // тема: 0 європейська, 1 американська (та сама, що в налаштуваннях)
-    Bitmap[] previews;
-    string previewKey = "";
+    DeskClock.Live[] lives;         // живі мініатюри тем (без вікон; кадр - коли змінилась погода чи хвилина, з анімацією - частіше)
+    Rectangle galRect;
+    int fxN;
 
     readonly Action fadeTick;
     Rectangle fxRect;
@@ -26,8 +27,24 @@ sealed class WeatherWindow : SbWindow
         NeoBar.WeatherFadeTick += fadeTick;
         // анімація погоди: ~25 кадрів/с, перемальовується лише картка «зараз»
         fx.Interval = 40;
-        fx.Tick += delegate { if (Tab == 0 && WeatherFx.Active(Bar.Config) && !fxRect.IsEmpty) Invalidate(fxRect); };
+        fx.Tick += delegate
+        {
+            if (Tab != 0 || !WeatherFx.Active(Bar.Config)) return;
+            if (!fxRect.IsEmpty) Invalidate(fxRect);
+            // мініатюри тем - удвічі рідше (~12 кадрів/с): анімацію видно, а малювання вдвічі менше
+            if (!galRect.IsEmpty && (++fxN & 1) == 0) Invalidate(galRect);
+        };
         fx.Start();
+    }
+
+    // без анімації мініатюри тем оновлюються раз на хвилину (на них час оновлення погоди)
+    int lastMin = -1;
+    protected override void OnTick()
+    {
+        int m = DateTime.Now.Minute;
+        if (m == lastMin) return;
+        lastMin = m;
+        if (Tab == 0 && !galRect.IsEmpty) Invalidate(galRect);
     }
 
     static readonly string[] ThemeIds = { "", "us" };
@@ -37,30 +54,28 @@ sealed class WeatherWindow : SbWindow
     {
         NeoBar.WeatherFadeTick -= fadeTick;
         fx.Stop(); fx.Dispose();
-        if (previews != null) foreach (Bitmap b in previews) if (b != null) b.Dispose();
-        previews = null;
+        if (lives != null) foreach (DeskClock.Live l in lives) l.Dispose();
+        lives = null;
         base.OnFormClosed(e);
     }
 
     // галерея тем погоди (як у годинника): вибір змінює одиниці на панелі й у вікні, кнопка додає віджет на стіл
-    protected override void ThemeUpdated() { previewKey = ""; }
+    protected override void ThemeUpdated() { if (lives != null) foreach (DeskClock.Live l in lives) l.Reset(); }
 
     void PaintGallery(Graphics g, Rectangle r)
     {
         TxtL(g, L.T("Теми погоди"), FB, new Rectangle(r.X, r.Y, r.Width, Px(28)), P.Fg);
-        string key = Widgets.WUpdated.Ticks + "|" + Widgets.WCode + "|" + T.Id + "|" + Bar.LabelFont.Name + Bar.LabelFont.Size;
-        if (previews == null || key != previewKey)
+        if (lives == null)
         {
-            previewKey = key;
-            if (previews != null) foreach (Bitmap ob in previews) if (ob != null) ob.Dispose();
-            previews = new Bitmap[2];
+            lives = new DeskClock.Live[2];
             for (int i = 0; i < 2; i++)
             {
                 DeskSpec s = new DeskSpec(); s.Kind = "weather"; s.Opacity = 100; s.Opt = ThemeIds[i];
-                try { previews[i] = DeskClock.Preview(s); } catch (Exception skipEx) { SbLog.Skip(skipEx); }
+                lives[i] = new DeskClock.Live(s);
             }
         }
         int y = r.Y + Px(34);
+        galRect = new Rectangle(r.X, y, r.Width, r.Bottom - y);
         int gap = Px(8), tw = (r.Width - gap) / 2, th = r.Bottom - y;
         for (int i = 0; i < 2; i++)
         {
@@ -71,12 +86,14 @@ sealed class WeatherWindow : SbWindow
                 using (GraphicsPath gp = Util.Round(tr, P.Rad))
                 using (Pen pn = new Pen(P.Acc, Math.Max(1.5f, Px(2)))) g.DrawPath(pn, gp);
             Rectangle ir = new Rectangle(tr.X + Px(6), tr.Y + Px(6), tr.Width - Px(12), tr.Height - Px(30));
-            if (previews[i] != null)
+            Bitmap pv = null;
+            try { pv = lives[i].Frame(); } catch (Exception skipEx) { SbLog.Skip(skipEx); }
+            if (pv != null)
             {
-                float k = Math.Min(ir.Width / (float)previews[i].Width, ir.Height / (float)previews[i].Height);
-                int w = (int)(previews[i].Width * k), h = (int)(previews[i].Height * k);
+                float k = Math.Min(ir.Width / (float)pv.Width, ir.Height / (float)pv.Height);
+                int w = (int)(pv.Width * k), h = (int)(pv.Height * k);
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                g.DrawImage(previews[i], new Rectangle(ir.X + (ir.Width - w) / 2, ir.Y + (ir.Height - h) / 2, w, h));
+                g.DrawImage(pv, new Rectangle(ir.X + (ir.Width - w) / 2, ir.Y + (ir.Height - h) / 2, w, h));
             }
             TxtC(g, ThemeNames[i], FS, new Rectangle(tr.X, tr.Bottom - Px(22), tr.Width, Px(18)), sel ? P.Fg : P.Sub);
             bool us = i == 1;

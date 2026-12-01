@@ -8611,9 +8611,6 @@
 < Свята з інтернету вимкнено
 > Holidays from the internet are off
 
-< Налаштування…
-> Settings…
-
 < За темою панелі
 > By panel theme
 
@@ -8754,9 +8751,6 @@
 
 < Годинники на робочий стіл
 > Desktop clocks
-
-< Цифри
-> Numbers
 
 < Без цифр
 > No numbers
@@ -11335,12 +11329,6 @@
 < Погода: зараз, погодинно й на кілька днів
 > Weather: now, hourly and for several days
 
-< Відновити видалені файли…
-> Recover deleted files…
-
-< Очистити Windows від сміття…
-> Clean Windows junk…
-
 < Датчики й температури в треї, критичні сповіщення, історія за добу, звіт після гри
 > Sensors and tray temperatures, critical alerts, daily history, after-game report
 
@@ -11931,3 +11919,120 @@
 
 < Термінал Windows
 > Windows Terminal
+
+< +15 хв
+> +15 min
+
+< {0} год
+> {0} h
+
+< {0} год {1} хв
+> {0} h {1} min
+
+< {0} за хвилину
+> {0} in one minute
+
+< {0} о {1}
+> {0} at {1}
+
+< {0} о {1} · ще {2}
+> {0} at {1} · {2} left
+
+< {0} хв
+> {0} min
+
+< Або о котрій (год:хв)
+> Or at a set time (hh:mm)
+
+< Вийти з сеансу
+> Sign out
+
+< Виконати зараз, не чекаючи таймера?
+> Do it now without waiting for the timer?
+
+< Вимкнення
+> Shutdown
+
+< Вимкнути екран
+> Turn off the screen
+
+< Вихід із сеансу
+> Sign-out
+
+< Вкажіть час як год:хв, наприклад 23:30
+> Enter the time as hh:mm, e.g. 23:30
+
+< Гібернацію вимкнено в Windows. Увімкнути: powercfg /hibernate on (від імені адміністратора).
+> Hibernation is turned off in Windows. To turn it on: powercfg /hibernate on (as administrator).
+
+< Гібернація
+> Hibernate
+
+< Завершити роботу
+> Shut down
+
+< Зараз
+> Now
+
+< Змінити користувача
+> Switch user
+
+< Клацніть тут, щоб скасувати
+> Click here to cancel
+
+< Комп'ютер запущено не в режимі UEFI - вхід у налаштування прошивки звідси недоступний.
+> The computer was not started in UEFI mode - firmware settings cannot be opened from here.
+
+< Комп'ютер перезавантажиться в меню розширеного запуску Windows (відновлення, безпечний режим). Незбережені дані в програмах Windows спершу попросить зберегти.
+> The computer will restart into the Windows advanced startup menu (recovery, safe mode). Windows will first ask you to save unsaved work in apps.
+
+< Комп'ютер перезавантажиться одразу в налаштування прошивки (UEFI). Незбережені дані в програмах Windows спершу попросить зберегти.
+> The computer will restart straight into the firmware settings (UEFI). Windows will first ask you to save unsaved work in apps.
+
+< Натисніть ще раз: «{0}»
+> Click again: “{0}”
+
+< Перезавантаження
+> Restart
+
+< Перезавантажити
+> Restart
+
+< Перезавантажити в UEFI (BIOS)
+> Restart into UEFI (BIOS)
+
+< Позначення
+> Markings
+
+< Розширені параметри запуску
+> Advanced startup
+
+< Скасувати таймер
+> Cancel timer
+
+< Сон
+> Sleep
+
+< Таймер живлення скасовано
+> Power timer canceled
+
+< Таймер працює, поки відкрито NeoBar. Нічого не закривається примусово: програми з незбереженими даними Windows спершу попросить закрити.
+> The timer runs while NeoBar is open. Nothing is closed by force: Windows will first ask you to close apps with unsaved work.
+
+< Таймер та інше…
+> Timer and more…
+
+< Час «{0}» минув, поки комп'ютер спав.
+> The time for “{0}” passed while the computer was asleep.
+
+< Через
+> In
+
+< Ще раз
+> Again?
+
+< Що зробити
+> Action
+
+< скасовано
+> canceled

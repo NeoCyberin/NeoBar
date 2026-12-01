@@ -32,4 +32,6 @@ In the *Panel* tab the search box is also a calculator: `2+2*3`, `sqrt(2)`, `15%
 
 Each profile has its own items, settings, notes, game list and theme. A profile may be protected with a PIN (deleting it asks for the PIN). Settings → Data: export a profile to a `.nbpack` file, import it, or reset to defaults (the old copy is kept as `neobar.ini.old`).
 
+Clicking the avatar opens the profile window. At the bottom is **Computer**: sleep, hibernate (if enabled in Windows), lock, sign out, restart and shut down. Sign out, restart and shut down only work on a second click within a few seconds - a stray click closes nothing. *Timer and more…* opens the **Power** window: what to do (shut down, restart, sleep, hibernate, sign out) and when - in 5 min…3 h or at a set time; a notification appears a minute before, and clicking it cancels the timer. It also has turning off the screen, switching user, restarting into UEFI (BIOS) or into advanced startup. Nothing is closed by force: Windows first asks you to close apps with unsaved work. The timer runs while NeoBar is open; if the time passed while the computer was asleep, the action is canceled rather than run right after waking up.
+
 Back: [[Home]]

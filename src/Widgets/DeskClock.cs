@@ -102,23 +102,62 @@ sealed class DeskClock : LayeredForm
         return new Size(Px(250 * k), Px(110 * k));
     }
 
-    // мініатюра для вибору у вікні годинника (без показу вікна)
-    public static Bitmap Preview(string kind)
+    // екземпляр лише для мініатюр: без вікна, таймерів анімації й підписок - тільки малювання
+    DeskClock(DeskSpec s, bool previewOnly)
     {
-        DeskSpec s = new DeskSpec();
-        s.Kind = kind;
-        s.Opacity = 100;
-        return Preview(s);
+        spec = s;
     }
 
-    public static Bitmap Preview(DeskSpec s)
+    // Жива мініатюра для галерей тем у розширених вікнах: один екземпляр без вікна на весь час роботи вікна,
+    // кадр перемальовується лише тоді, коли на ньому щось змінилося (секунда стрілкового, хвилина цифрового,
+    // нова погода; анімація погоди - кожен виклик)
+    public sealed class Live : IDisposable
     {
-        using (DeskClock dc = new DeskClock(s))
+        readonly DeskClock dc;
+        Bitmap bmp;
+        string sig;
+
+        public Live(DeskSpec s) { dc = new DeskClock(s, true); }
+
+        public Bitmap Frame()
         {
+            if (ClockData.Bar == null) return bmp;
             Size sz = dc.Want();
-            Bitmap b = new Bitmap(sz.Width, sz.Height, PixelFormat.Format32bppArgb);
-            using (Graphics g = Graphics.FromImage(b)) dc.Render(g, sz);
-            return b;
+            string now = dc.LiveSig();
+            if (bmp != null && now != null && now == sig && bmp.Size == sz) return bmp;
+            if (bmp == null || bmp.Size != sz)
+            {
+                if (bmp != null) bmp.Dispose();
+                bmp = new Bitmap(sz.Width, sz.Height, PixelFormat.Format32bppArgb);
+            }
+            using (Graphics g = Graphics.FromImage(bmp)) { g.Clear(Color.Transparent); dc.Render(g, sz); }
+            sig = now;
+            return bmp;
+        }
+
+        public void Reset() { sig = null; }         // тема чи шрифт змінилися - наступний кадр малюється заново
+
+        public void Dispose()
+        {
+            if (bmp != null) bmp.Dispose();
+            bmp = null;
+            dc.Dispose();
+        }
+    }
+
+    // підпис вмісту мініатюри; null - малювати щоразу (анімація погоди)
+    string LiveSig()
+    {
+        NeoBar b = ClockData.Bar;
+        Cfg c = b.Config;
+        DateTime now = DateTime.Now;
+        string tm = now.ToString(c.ClockSec || spec.Kind == "analog" ? "HHmmss" : "HHmm") + "|" + c.Clock24 + "|" + c.DeskNoteFont + "|" + spec.Numbers;
+        switch (spec.Kind)
+        {
+            case "weather": return WeatherFx.Active(c) ? null : Widgets.Sig("weather", c) + "|" + spec.Opt + "|" + tm;
+            case "calendar": return now.ToString("yyyyMMdd") + "|" + c.DeskNoteFont + "|" + Holidays.Ver;
+            case "clockcal": return tm + "|" + Holidays.Ver;
+            default: return tm;
         }
     }
 
