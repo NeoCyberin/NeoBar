@@ -163,6 +163,7 @@ sealed partial class NeoBar
             case "color": ToggleWin("color", delegate { OpenColor(en); }); return;
             case "dice": ToggleWin("dice", delegate { OpenWin("dice", en, delegate { return new DiceWindow(this); }, false); }); return;
             case "qr": ToggleWin("qr", delegate { OpenWin("qr", en, delegate { return new QrWindow(this); }, false); }); return;
+            case "map": ToggleWin("map", delegate { OpenWin("map", en, delegate { return new MapWindow(this); }, false); }); return;
             case "security": ToggleWin("security", delegate { OpenWin("security", en, delegate { return new SecWindow(this); }, false); }); return;
         }
     }

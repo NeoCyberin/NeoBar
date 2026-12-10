@@ -20,7 +20,8 @@ static class NetCache
     static string root;
     static readonly object fileLock = new object();
 
-    public const string UserAgent = "NeoBar/1.0 (Windows desktop panel)";
+    // назва, версія й контакт: відкриті сервіси (OpenStreetMap, Вікіпедія, маршрути) вимагають, щоб застосунок себе називав
+    public static readonly string UserAgent = "NeoBar/" + Updater.CurrentText + " (Windows desktop panel; +https://github.com/NeoCyberin/NeoBar)";
 
     public static string Root
     {
@@ -312,6 +313,114 @@ static class Js
         return Uri.EscapeDataString(s ?? "");
     }
 
+}
+
+// ----------------------------------------------------------------------
+//  Повний розбір JSON для відповідей із вкладеними об'єктами (пошук на карті, Вікіпедія, маршрути):
+//  об'єкт - Dictionary<string, object>, масив - List<object>, рядок, double, bool або null
+// ----------------------------------------------------------------------
+static class JsonLite
+{
+    public static object Parse(string s)
+    {
+        int i = 0;
+        object v = Val(s, ref i);
+        return v;
+    }
+
+    // шлях на кшталт Get(o, "query", "pages") - null, якщо чогось немає
+    public static object Get(object o, params string[] path)
+    {
+        foreach (string k in path)
+        {
+            Dictionary<string, object> d = o as Dictionary<string, object>;
+            if (d == null || !d.TryGetValue(k, out o)) return null;
+        }
+        return o;
+    }
+
+    public static string Str(object o, params string[] path) { object v = Get(o, path); return v == null ? "" : (v is double ? ((double)v).ToString(CultureInfo.InvariantCulture) : v.ToString()); }
+    public static double Num(object o, params string[] path) { object v = Get(o, path); return v is double ? (double)v : double.NaN; }
+    public static List<object> Arr(object o, params string[] path) { return Get(o, path) as List<object> ?? new List<object>(); }
+
+    static void Ws(string s, ref int i) { while (i < s.Length && char.IsWhiteSpace(s[i])) i++; }
+
+    static object Val(string s, ref int i)
+    {
+        Ws(s, ref i);
+        if (i >= s.Length) throw new FormatException("JSON: кінець");
+        char c = s[i];
+        if (c == '{')
+        {
+            Dictionary<string, object> d = new Dictionary<string, object>();
+            i++; Ws(s, ref i);
+            if (i < s.Length && s[i] == '}') { i++; return d; }
+            while (true)
+            {
+                Ws(s, ref i);
+                string k = Text(s, ref i);
+                Ws(s, ref i);
+                if (i >= s.Length || s[i] != ':') throw new FormatException("JSON: немає «:»");
+                i++;
+                d[k] = Val(s, ref i);
+                Ws(s, ref i);
+                if (i < s.Length && s[i] == ',') { i++; continue; }
+                if (i < s.Length && s[i] == '}') { i++; return d; }
+                throw new FormatException("JSON: об'єкт");
+            }
+        }
+        if (c == '[')
+        {
+            List<object> l = new List<object>();
+            i++; Ws(s, ref i);
+            if (i < s.Length && s[i] == ']') { i++; return l; }
+            while (true)
+            {
+                l.Add(Val(s, ref i));
+                Ws(s, ref i);
+                if (i < s.Length && s[i] == ',') { i++; continue; }
+                if (i < s.Length && s[i] == ']') { i++; return l; }
+                throw new FormatException("JSON: масив");
+            }
+        }
+        if (c == '"') return Text(s, ref i);
+        if (string.CompareOrdinal(s, i, "true", 0, 4) == 0) { i += 4; return true; }
+        if (string.CompareOrdinal(s, i, "false", 0, 5) == 0) { i += 5; return false; }
+        if (string.CompareOrdinal(s, i, "null", 0, 4) == 0) { i += 4; return null; }
+        int st = i;
+        while (i < s.Length && "+-0123456789.eE".IndexOf(s[i]) >= 0) i++;
+        double d2;
+        if (i > st && double.TryParse(s.Substring(st, i - st), NumberStyles.Float, CultureInfo.InvariantCulture, out d2)) return d2;
+        throw new FormatException("JSON: значення");
+    }
+
+    static string Text(string s, ref int i)
+    {
+        if (i >= s.Length || s[i] != '"') throw new FormatException("JSON: рядок");
+        i++;
+        StringBuilder sb = new StringBuilder();
+        while (i < s.Length)
+        {
+            char c = s[i++];
+            if (c == '"') return sb.ToString();
+            if (c != '\\') { sb.Append(c); continue; }
+            if (i >= s.Length) break;
+            char e = s[i++];
+            switch (e)
+            {
+                case 'n': sb.Append('\n'); break;
+                case 'r': sb.Append('\r'); break;
+                case 't': sb.Append('\t'); break;
+                case 'b': sb.Append('\b'); break;
+                case 'f': sb.Append('\f'); break;
+                case 'u':
+                    if (i + 4 <= s.Length) { sb.Append((char)Convert.ToInt32(s.Substring(i, 4), 16)); i += 4; }
+                    break;
+                default: sb.Append(e); break;
+            }
+        }
+        throw new FormatException("JSON: незакритий рядок");
+    }
 }
 
 // ----------------------------------------------------------------------

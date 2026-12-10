@@ -134,6 +134,82 @@ static class Ico
                 case "check":
                     g.DrawLines(p, new PointF[] { new PointF(cx - h * 0.65f, cy + h * 0.05f), new PointF(cx - h * 0.15f, cy + h * 0.55f), new PointF(cx + h * 0.7f, cy - h * 0.5f) });
                     break;
+                case "search":  // лупа
+                    g.DrawEllipse(p, cx - h * 0.72f, cy - h * 0.72f, h * 1.15f, h * 1.15f);
+                    g.DrawLine(p, cx + h * 0.28f, cy + h * 0.28f, cx + h * 0.82f, cy + h * 0.82f);
+                    break;
+                case "map":     // складена карта з трьох смуг
+                    g.DrawPolygon(p, new PointF[] { new PointF(cx - h * 0.85f, cy - h * 0.6f), new PointF(cx - h * 0.3f, cy - h * 0.82f), new PointF(cx + h * 0.3f, cy - h * 0.6f), new PointF(cx + h * 0.85f, cy - h * 0.82f),
+                        new PointF(cx + h * 0.85f, cy + h * 0.6f), new PointF(cx + h * 0.3f, cy + h * 0.82f), new PointF(cx - h * 0.3f, cy + h * 0.6f), new PointF(cx - h * 0.85f, cy + h * 0.82f) });
+                    g.DrawLine(p, cx - h * 0.3f, cy - h * 0.82f, cx - h * 0.3f, cy + h * 0.6f);
+                    g.DrawLine(p, cx + h * 0.3f, cy - h * 0.6f, cx + h * 0.3f, cy + h * 0.82f);
+                    break;
+                case "sat":     // супутник: корпус і дві сонячні панелі по діагоналі
+                case "ruler":   // лінійка з поділками, навскіс
+                {
+                    GraphicsState st = g.Save();
+                    g.TranslateTransform(cx, cy);
+                    g.RotateTransform(-45);
+                    if (key == "sat")
+                    {
+                        // панелі з поділкою (сонячні батареї), корпус і антена
+                        g.FillRectangle(b, -h * 0.2f, -h * 0.24f, h * 0.4f, h * 0.48f);
+                        g.DrawRectangle(p, -h * 1.0f, -h * 0.32f, h * 0.56f, h * 0.64f);
+                        g.DrawRectangle(p, h * 0.44f, -h * 0.32f, h * 0.56f, h * 0.64f);
+                        g.DrawLine(p, -h * 0.72f, -h * 0.32f, -h * 0.72f, h * 0.32f);
+                        g.DrawLine(p, h * 0.72f, -h * 0.32f, h * 0.72f, h * 0.32f);
+                        g.DrawLine(p, -h * 0.44f, 0, -h * 0.2f, 0);
+                        g.DrawLine(p, h * 0.2f, 0, h * 0.44f, 0);
+                        g.DrawLine(p, 0, h * 0.24f, 0, h * 0.5f);
+                        g.DrawArc(p, -h * 0.22f, h * 0.5f, h * 0.44f, h * 0.36f, 200, 140);
+                    }
+                    else
+                    {
+                        g.DrawRectangle(p, -h * 0.98f, -h * 0.34f, h * 1.96f, h * 0.68f);
+                        float[] tk = { -0.55f, -0.15f, 0.25f, 0.65f };
+                        for (int i = 0; i < tk.Length; i++) g.DrawLine(p, tk[i] * h, -h * 0.34f, tk[i] * h, -h * 0.34f + (i % 2 == 0 ? h * 0.36f : h * 0.2f));
+                    }
+                    g.Restore(st);
+                    break;
+                }
+                case "star":    // п'ятикутна зірка (заповнена)
+                {
+                    PointF[] sp = new PointF[10];
+                    for (int i = 0; i < 10; i++)
+                    {
+                        double a = -Math.PI / 2 + i * Math.PI / 5;
+                        float rr = i % 2 == 0 ? h * 0.95f : h * 0.4f;
+                        sp[i] = new PointF(cx + (float)Math.Cos(a) * rr, cy + h * 0.06f + (float)Math.Sin(a) * rr);
+                    }
+                    g.FillPolygon(b, sp);
+                    break;
+                }
+                case "home":    // будиночок
+                    g.DrawLines(p, new PointF[] { new PointF(cx - h * 0.88f, cy - h * 0.02f), new PointF(cx, cy - h * 0.82f), new PointF(cx + h * 0.88f, cy - h * 0.02f) });
+                    g.DrawLines(p, new PointF[] { new PointF(cx - h * 0.6f, cy - h * 0.26f), new PointF(cx - h * 0.6f, cy + h * 0.78f), new PointF(cx + h * 0.6f, cy + h * 0.78f), new PointF(cx + h * 0.6f, cy - h * 0.26f) });
+                    break;
+                case "car":     // авто збоку
+                    g.DrawPolygon(p, new PointF[] { new PointF(cx - h * 0.9f, cy + h * 0.28f), new PointF(cx - h * 0.9f, cy - h * 0.06f), new PointF(cx - h * 0.56f, cy - h * 0.14f), new PointF(cx - h * 0.34f, cy - h * 0.56f),
+                        new PointF(cx + h * 0.34f, cy - h * 0.56f), new PointF(cx + h * 0.56f, cy - h * 0.14f), new PointF(cx + h * 0.9f, cy - h * 0.06f), new PointF(cx + h * 0.9f, cy + h * 0.28f) });
+                    g.FillEllipse(b, cx - h * 0.66f, cy + h * 0.1f, h * 0.42f, h * 0.42f);
+                    g.FillEllipse(b, cx + h * 0.24f, cy + h * 0.1f, h * 0.42f, h * 0.42f);
+                    break;
+                case "bike":    // велосипед
+                    g.DrawEllipse(p, cx - h * 0.95f, cy - h * 0.1f, h * 0.8f, h * 0.8f);
+                    g.DrawEllipse(p, cx + h * 0.15f, cy - h * 0.1f, h * 0.8f, h * 0.8f);
+                    g.DrawLines(p, new PointF[] { new PointF(cx - h * 0.55f, cy + h * 0.3f), new PointF(cx - h * 0.05f, cy + h * 0.3f), new PointF(cx + h * 0.3f, cy - h * 0.3f), new PointF(cx + h * 0.55f, cy + h * 0.3f) });
+                    g.DrawLine(p, cx - h * 0.05f, cy + h * 0.3f, cx - h * 0.28f, cy - h * 0.3f);
+                    g.DrawLine(p, cx - h * 0.42f, cy - h * 0.3f, cx - h * 0.12f, cy - h * 0.3f);
+                    g.DrawLine(p, cx + h * 0.3f, cy - h * 0.3f, cx + h * 0.18f, cy - h * 0.55f);
+                    break;
+                case "walk":    // людина, що йде
+                    g.FillEllipse(b, cx - h * 0.1f, cy - h * 0.95f, h * 0.36f, h * 0.36f);
+                    g.DrawLine(p, cx + h * 0.02f, cy - h * 0.45f, cx - h * 0.1f, cy + h * 0.18f);
+                    g.DrawLine(p, cx - h * 0.1f, cy + h * 0.18f, cx - h * 0.45f, cy + h * 0.88f);
+                    g.DrawLines(p, new PointF[] { new PointF(cx - h * 0.1f, cy + h * 0.18f), new PointF(cx + h * 0.28f, cy + h * 0.48f), new PointF(cx + h * 0.32f, cy + h * 0.88f) });
+                    g.DrawLine(p, cx, cy - h * 0.3f, cx - h * 0.4f, cy - h * 0.02f);
+                    g.DrawLine(p, cx, cy - h * 0.3f, cx + h * 0.38f, cy - h * 0.08f);
+                    break;
                 case "power":   // вимкнення: розірване коло й риска
                     g.DrawArc(p, cx - h * 0.72f, cy - h * 0.64f, h * 1.44f, h * 1.44f, -55, 290);
                     g.DrawLine(p, cx, cy - h * 0.88f, cx, cy - h * 0.08f);

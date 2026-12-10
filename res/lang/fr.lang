@@ -12036,3 +12036,177 @@
 
 < скасовано
 > annulé
+
+<  · точок: {0}
+>  · points : {0}
+
+< < 1 хв
+> < 1 min
+
+< {0} д {1} год
+> {0} j {1} h
+
+< {0} км
+> {0} km
+
+< {0} м
+> {0} m
+
+< {0} миль
+> {0} mi
+
+< {0} фт
+> {0} ft
+
+< Будую маршрут…
+> Calcul de l'itinéraire…
+
+< Будую…
+> Calcul…
+
+< Велосипед
+> Vélo
+
+< Виміряти звідси
+> Mesurer d'ici
+
+< Від дому сюди
+> De la maison à ici
+
+< Відомі місця
+> Lieux notables
+
+< Відомі місця: Вікіпедія
+> Lieux notables : Wikipédia
+
+< Відомі місця: немає зв'язку з Вікіпедією
+> Lieux notables : pas de connexion à Wikipédia
+
+< Вікіпедія
+> Wikipédia
+
+< Детальний супутник
+> Satellite détaillé
+
+< Детальний супутник Esri увімкнено (ваш ключ ArcGIS). Клік - змінити чи прибрати ключ
+> Satellite Esri détaillé activé (votre clé ArcGIS). Cliquez pour modifier ou supprimer la clé
+
+< Детальніший супутник: власний безкоштовний ключ ArcGIS…
+> Satellite plus détaillé : votre clé ArcGIS gratuite…
+
+< Додати точку
+> Ajouter un point
+
+< Дорогами ({0}): {1} · {2}
+> Par la route ({0}) : {1} · {2}
+
+< Дороги
+> Routes
+
+< Завантажую відомі місця…
+> Chargement des lieux notables…
+
+< Знайти (Enter)
+> Rechercher (Entrée)
+
+< Знімки Esri World Imagery (до окремих будинків) потребують власного безкоштовного ключа ArcGIS: developers.arcgis.com → API keys, доступ «Basemaps». Порожньо - знову Sentinel-2 (≈10 м на піксель, без ключа).
+> Esri World Imagery (jusqu'aux bâtiments) nécessite votre propre clé ArcGIS gratuite : developers.arcgis.com → API keys, accès « Basemaps ». Vide – retour à Sentinel-2 (≈10 m par pixel, sans clé).
+
+< Карти
+> Cartes
+
+< Карти: дороги й супутник, відстань і час у дорозі, відомі місця\nКлік - відкрити карту
+> Cartes : routes et satellite, distance et temps de trajet, lieux notables\nClic – ouvrir la carte
+
+< Карти: дороги й супутник, пошук місць, відстань і приблизний час у дорозі, маршрут дорогами, відомі місця поруч
+> Cartes : routes et satellite, recherche de lieux, distance et temps de trajet approximatif, itinéraire routier, lieux notables à proximité
+
+< Клацніть на карті, щоб поставити першу точку.
+> Cliquez sur la carte pour placer le premier point.
+
+< Клік по карті ставить точки: відстань і приблизний час у дорозі. Права кнопка чи Backspace - прибрати останню, Esc - очистити
+> Un clic sur la carte ajoute des points : distance et temps de trajet approximatif. Clic droit ou Retour arrière retire le dernier, Échap efface
+
+< Копіювати координати
+> Copier les coordonnées
+
+< Лінійка
+> Règle
+
+< Маршрут дорогами
+> Itinéraire routier
+
+< Маршрут: 
+> Itinéraire : 
+
+< Маршрути: FOSSGIS (routing.openstreetmap.de), дані © OpenStreetMap · виправити карту
+> Itinéraires : FOSSGIS (routing.openstreetmap.de), données © OpenStreetMap · corriger la carte
+
+< Місто, адреса, місце чи координати
+> Ville, adresse, lieu ou coordonnées
+
+< Наблизьте карту, щоб побачити відомі місця
+> Zoomez pour voir les lieux notables
+
+< Немає зв'язку зі службою пошуку
+> Pas de connexion au service de recherche
+
+< Пам'ятки, музеї, парки й інші місця, про які є статті у Вікіпедії, - на видимій ділянці
+> Monuments, musées, parcs et autres lieux ayant un article Wikipédia – dans la zone visible
+
+< Перетягуйте карту, коліщатко - масштаб. «Лінійка» - відстань і час у дорозі; права кнопка на карті - інші дії.
+> Faites glisser la carte, la molette zoome. « Règle » : distance et temps de trajet ; clic droit sur la carte pour d'autres actions.
+
+< По прямій: {0}
+> À vol d'oiseau : {0}
+
+< Поставте ще точку - з'явиться відстань і час у дорозі.
+> Ajoutez un autre point pour voir la distance et le temps de trajet.
+
+< Пошук на карті
+> Recherche sur la carte
+
+< Пошук: Photon (komoot), дані © OpenStreetMap
+> Recherche : Photon (komoot), données © OpenStreetMap
+
+< Приблизно: пішки {0} · велосипедом {1} · авто {2}
+> Environ : à pied {0} · à vélo {1} · en voiture {2}
+
+< Пішки
+> À pied
+
+< Супутник
+> Satellite
+
+< Супутник Sentinel-2 - близько 10 м на піксель; детальніше - з ключем ArcGIS (кнопка з ключем угорі)
+> Le satellite Sentinel-2 fait environ 10 m par pixel ; plus de détails avec une clé ArcGIS (bouton clé en haut)
+
+< Темна карта доріг - для темної теми й вечора
+> Carte routière sombre – pour un thème sombre et le soir
+
+< Точка на карті
+> Point sur la carte
+
+< Центрувати тут
+> Centrer ici
+
+< авто
+> voiture
+
+< велосипедом
+> vélo
+
+< від дому {0}
+> à {0} de la maison
+
+< між цими точками маршруту не знайдено
+> aucun itinéraire trouvé entre ces points
+
+< немає зв'язку з сервісом маршрутів
+> pas de connexion au service d'itinéraires
+
+< пішки
+> à pied
+
+< Автомобіль
+> Voiture

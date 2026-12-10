@@ -321,6 +321,7 @@ static class Widgets
                 return (dv.Length == 0 ? L.T("Кубик: ще не кидали") : L.T("Кубик: ") + Dice.Text(dv)) + L.T("\nКлік - налаштування кубика");
             }
             case "qr": return L.T("QR-код: текст, посилання, Wi-Fi, контакт та інше\nКлік - створити QR-код");
+            case "map": return L.T("Карти: дороги й супутник, відстань і час у дорозі, відомі місця\nКлік - відкрити карту");
             case "security":
             {
                 if (SecScan.Busy) return L.T("Безпека: перевірка…");
@@ -843,6 +844,20 @@ static class Widgets
                 string hx = ColorMath.Hex(cc);
                 using (Font sm = CapFont(font, hx, h, capW))
                     Txt(g, hx, sm, new Rectangle(capX, inner.Y + (int)(h * 0.6f), capW, (int)(h * 0.34f)), sec);
+                break;
+            }
+            case "map":
+            {
+                // значок: складена карта й шпилька акцентного кольору
+                float s = Math.Max(6 * sc, Math.Min(h * 0.54f, w * 0.78f));
+                float x0 = inner.X + (w - s) / 2f, y0 = inner.Y + h * 0.04f;
+                Ico.Draw(g, "map", new RectangleF(x0, y0, s, s), text);
+                SmoothingMode smm = g.SmoothingMode;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                MapPin.Draw(g, x0 + s * 0.66f, y0 + s * 0.62f, s / 52f, acc);
+                g.SmoothingMode = smm;
+                using (Font sm = CapFont(font, L.T("Карти"), h, capW))
+                    Txt(g, L.T("Карти"), sm, new Rectangle(capX, inner.Y + (int)(h * 0.62f), capW, (int)(h * 0.34f)), sec);
                 break;
             }
             case "qr":
