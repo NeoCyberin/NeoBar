@@ -12181,9 +12181,6 @@
 < Супутник Sentinel-2 - близько 10 м на піксель; детальніше - з ключем ArcGIS (кнопка з ключем угорі)
 > Satelit Sentinel-2 má asi 10 m na pixel; podrobněji s klíčem ArcGIS (tlačítko s klíčem nahoře)
 
-< Темна карта доріг - для темної теми й вечора
-> Tmavá silniční mapa – pro tmavý motiv a večer
-
 < Точка на карті
 > Bod na mapě
 
@@ -12210,3 +12207,12 @@
 
 < Автомобіль
 > Auto
+
+< За часом
+> Podle času
+
+< Карта доріг: «За часом» - темна після заходу Сонця в місці з налаштувань погоди, світла вдень; або завжди світла чи темна. Клік - перемкнути
+> Silniční mapa: „Podle času“ – tmavá po západu slunce v místě z nastavení počasí, ve dne světlá; nebo vždy světlá či tmavá. Kliknutím přepnete
+
+< Населені пункти (Enter - шукати все)
+> Obce (Enter – hledat vše)
