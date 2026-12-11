@@ -520,8 +520,9 @@ sealed class MapCanvas : Control, ITileOwner
     int chitDown = -1;
     MapOnline.Place hover;
 
-    public bool HasMouse;
-    public LL MouseAt;
+    // властивості, а не поля: вікно читає їх у чужого Control (MarshalByRefObject) - поле-структура дає CS1690
+    public bool HasMouse { get; private set; }
+    public LL MouseAt { get; private set; }
 
     public int Zoom { get { return zoom; } }
 
