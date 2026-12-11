@@ -12036,3 +12036,177 @@
 
 < скасовано
 > abgebrochen
+
+<  · точок: {0}
+>  · Punkte: {0}
+
+< < 1 хв
+> < 1 Min.
+
+< {0} д {1} год
+> {0} T. {1} Std.
+
+< {0} км
+> {0} km
+
+< {0} м
+> {0} m
+
+< {0} миль
+> {0} mi
+
+< {0} фт
+> {0} ft
+
+< Будую маршрут…
+> Route wird berechnet…
+
+< Будую…
+> Berechne…
+
+< Велосипед
+> Fahrrad
+
+< Виміряти звідси
+> Von hier messen
+
+< Від дому сюди
+> Von zu Hause hierher
+
+< Відомі місця
+> Sehenswertes
+
+< Відомі місця: Вікіпедія
+> Sehenswertes: Wikipedia
+
+< Відомі місця: немає зв'язку з Вікіпедією
+> Sehenswertes: keine Verbindung zu Wikipedia
+
+< Вікіпедія
+> Wikipedia
+
+< Детальний супутник
+> Detailliertes Satellitenbild
+
+< Детальний супутник Esri увімкнено (ваш ключ ArcGIS). Клік - змінити чи прибрати ключ
+> Detailliertes Esri-Satellitenbild ist aktiv (Ihr ArcGIS-Schlüssel). Klicken zum Ändern oder Entfernen
+
+< Детальніший супутник: власний безкоштовний ключ ArcGIS…
+> Detaillierteres Satellitenbild: eigener kostenloser ArcGIS-Schlüssel…
+
+< Додати точку
+> Punkt hinzufügen
+
+< Дорогами ({0}): {1} · {2}
+> Auf Straßen ({0}): {1} · {2}
+
+< Дороги
+> Straßen
+
+< Завантажую відомі місця…
+> Sehenswertes wird geladen…
+
+< Знайти (Enter)
+> Suchen (Enter)
+
+< Знімки Esri World Imagery (до окремих будинків) потребують власного безкоштовного ключа ArcGIS: developers.arcgis.com → API keys, доступ «Basemaps». Порожньо - знову Sentinel-2 (≈10 м на піксель, без ключа).
+> Esri World Imagery (bis zu einzelnen Gebäuden) braucht einen eigenen kostenlosen ArcGIS-Schlüssel: developers.arcgis.com → API keys, Zugriff „Basemaps“. Leer lassen – wieder Sentinel-2 (≈10 m pro Pixel, ohne Schlüssel).
+
+< Карти
+> Karten
+
+< Карти: дороги й супутник, відстань і час у дорозі, відомі місця\nКлік - відкрити карту
+> Karten: Straßen und Satellit, Entfernung und Reisezeit, Sehenswertes\nKlick – Karte öffnen
+
+< Карти: дороги й супутник, пошук місць, відстань і приблизний час у дорозі, маршрут дорогами, відомі місця поруч
+> Karten: Straßen und Satellit, Ortssuche, Entfernung und ungefähre Reisezeit, Route auf Straßen, Sehenswertes in der Nähe
+
+< Клацніть на карті, щоб поставити першу точку.
+> Klicken Sie auf die Karte, um den ersten Punkt zu setzen.
+
+< Клік по карті ставить точки: відстань і приблизний час у дорозі. Права кнопка чи Backspace - прибрати останню, Esc - очистити
+> Klicks auf die Karte setzen Punkte: Entfernung und ungefähre Reisezeit. Rechtsklick oder Rücktaste entfernt den letzten, Esc leert
+
+< Копіювати координати
+> Koordinaten kopieren
+
+< Лінійка
+> Lineal
+
+< Маршрут дорогами
+> Route auf Straßen
+
+< Маршрут: 
+> Route: 
+
+< Маршрути: FOSSGIS (routing.openstreetmap.de), дані © OpenStreetMap · виправити карту
+> Routen: FOSSGIS (routing.openstreetmap.de), Daten © OpenStreetMap · Karte verbessern
+
+< Місто, адреса, місце чи координати
+> Stadt, Adresse, Ort oder Koordinaten
+
+< Наблизьте карту, щоб побачити відомі місця
+> Hineinzoomen, um Sehenswertes zu sehen
+
+< Немає зв'язку зі службою пошуку
+> Keine Verbindung zum Suchdienst
+
+< Пам'ятки, музеї, парки й інші місця, про які є статті у Вікіпедії, - на видимій ділянці
+> Sehenswürdigkeiten, Museen, Parks und andere Orte mit Wikipedia-Artikeln – im sichtbaren Bereich
+
+< Перетягуйте карту, коліщатко - масштаб. «Лінійка» - відстань і час у дорозі; права кнопка на карті - інші дії.
+> Karte ziehen, Mausrad zoomt. „Lineal“ – Entfernung und Reisezeit; Rechtsklick auf der Karte – weitere Aktionen.
+
+< По прямій: {0}
+> Luftlinie: {0}
+
+< Поставте ще точку - з'явиться відстань і час у дорозі.
+> Setzen Sie einen weiteren Punkt – dann erscheinen Entfernung und Reisezeit.
+
+< Пошук на карті
+> Kartensuche
+
+< Пошук: Photon (komoot), дані © OpenStreetMap
+> Suche: Photon (komoot), Daten © OpenStreetMap
+
+< Приблизно: пішки {0} · велосипедом {1} · авто {2}
+> Ungefähr: zu Fuß {0} · Fahrrad {1} · Auto {2}
+
+< Пішки
+> Zu Fuß
+
+< Супутник
+> Satellit
+
+< Супутник Sentinel-2 - близько 10 м на піксель; детальніше - з ключем ArcGIS (кнопка з ключем угорі)
+> Sentinel-2-Satellit hat etwa 10 m pro Pixel; detaillierter mit ArcGIS-Schlüssel (Schlüssel-Knopf oben)
+
+< Темна карта доріг - для темної теми й вечора
+> Dunkle Straßenkarte – für dunkles Design und abends
+
+< Точка на карті
+> Punkt auf der Karte
+
+< Центрувати тут
+> Hier zentrieren
+
+< авто
+> Auto
+
+< велосипедом
+> Fahrrad
+
+< від дому {0}
+> {0} von zu Hause
+
+< між цими точками маршруту не знайдено
+> zwischen diesen Punkten wurde keine Route gefunden
+
+< немає зв'язку з сервісом маршрутів
+> keine Verbindung zum Routendienst
+
+< пішки
+> zu Fuß
+
+< Автомобіль
+> Auto

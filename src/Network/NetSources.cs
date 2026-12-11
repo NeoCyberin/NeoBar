@@ -50,11 +50,22 @@ static class NetSources
         Add(L.T("Свята"), "date.nager.at", delegate { return Holidays.Online; }, "https://date.nager.at/api/v3/AvailableCountries");
         Add(L.T("Оновлення"), "GitHub", delegate { Cfg c = C; return c == null || c.UpdCheck; }, Updater.SourceUrl);
         Add(L.T("Карта"), "OpenStreetMap", null, "https://tile.openstreetmap.org/0/0/0.png");
+        // віджет «Карти»: перевіряються, лише коли він є на панелі
+        Add(L.T("Супутник"), "EOX Sentinel-2 cloudless", MapUsed, "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/0/0/0.jpg");
+        Add(L.T("Пошук на карті"), "Photon (komoot)", MapUsed, "https://photon.komoot.io/api/?q=Kyiv&limit=1");
+        Add(L.T("Маршрути"), "FOSSGIS OSRM", MapUsed, "https://routing.openstreetmap.de/");
+        Add(L.T("Відомі місця"), "Wikipedia", MapUsed, "https://www.wikipedia.org/");
         // місце за IP - лише в автоматичному режимі (коли служба розташування Windows не дала відповіді)
         Add(L.T("Місце за IP"), "ipwho.is, get.geojs.io, ip-api.com", delegate { Cfg c = C; return c == null || (c.LocAllow && c.LocMode == "auto"); },
             "https://ipwho.is/", "https://get.geojs.io/v1/ip/geo.json", "http://ip-api.com/json/?fields=status");
         NetSource t = Add(L.T("Точний час"), string.Join(", ", global::Ntp.Servers), null);
         t.Ntp = true;
+    }
+
+    static bool MapUsed()
+    {
+        NeoBar b = ClockData.Bar;
+        return b == null || b.HasWidget("map");
     }
 
     static NetSource Add(string title, string name, Func<bool> used, params string[] urls)

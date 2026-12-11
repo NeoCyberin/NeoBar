@@ -12036,3 +12036,177 @@
 
 < скасовано
 > zrušeno
+
+<  · точок: {0}
+>  · bodů: {0}
+
+< < 1 хв
+> < 1 min
+
+< {0} д {1} год
+> {0} d {1} h
+
+< {0} км
+> {0} km
+
+< {0} м
+> {0} m
+
+< {0} миль
+> {0} mi
+
+< {0} фт
+> {0} ft
+
+< Будую маршрут…
+> Počítám trasu…
+
+< Будую…
+> Počítám…
+
+< Велосипед
+> Kolo
+
+< Виміряти звідси
+> Měřit odsud
+
+< Від дому сюди
+> Z domova sem
+
+< Відомі місця
+> Zajímavá místa
+
+< Відомі місця: Вікіпедія
+> Zajímavá místa: Wikipedie
+
+< Відомі місця: немає зв'язку з Вікіпедією
+> Zajímavá místa: bez spojení s Wikipedií
+
+< Вікіпедія
+> Wikipedie
+
+< Детальний супутник
+> Podrobný satelit
+
+< Детальний супутник Esri увімкнено (ваш ключ ArcGIS). Клік - змінити чи прибрати ключ
+> Podrobný satelit Esri je zapnutý (váš klíč ArcGIS). Kliknutím klíč změníte nebo odeberete
+
+< Детальніший супутник: власний безкоштовний ключ ArcGIS…
+> Podrobnější satelit: vlastní bezplatný klíč ArcGIS…
+
+< Додати точку
+> Přidat bod
+
+< Дорогами ({0}): {1} · {2}
+> Po silnicích ({0}): {1} · {2}
+
+< Дороги
+> Silnice
+
+< Завантажую відомі місця…
+> Načítám zajímavá místa…
+
+< Знайти (Enter)
+> Hledat (Enter)
+
+< Знімки Esri World Imagery (до окремих будинків) потребують власного безкоштовного ключа ArcGIS: developers.arcgis.com → API keys, доступ «Basemaps». Порожньо - знову Sentinel-2 (≈10 м на піксель, без ключа).
+> Esri World Imagery (až po jednotlivé budovy) potřebuje vlastní bezplatný klíč ArcGIS: developers.arcgis.com → API keys, přístup „Basemaps“. Prázdné – zpět Sentinel-2 (≈10 m na pixel, bez klíče).
+
+< Карти
+> Mapy
+
+< Карти: дороги й супутник, відстань і час у дорозі, відомі місця\nКлік - відкрити карту
+> Mapy: silnice a satelit, vzdálenost a doba cesty, zajímavá místa\nKlik – otevřít mapu
+
+< Карти: дороги й супутник, пошук місць, відстань і приблизний час у дорозі, маршрут дорогами, відомі місця поруч
+> Mapy: silnice a satelit, hledání míst, vzdálenost a přibližná doba cesty, trasa po silnicích, zajímavá místa poblíž
+
+< Клацніть на карті, щоб поставити першу точку.
+> Klikněte do mapy a umístěte první bod.
+
+< Клік по карті ставить точки: відстань і приблизний час у дорозі. Права кнопка чи Backspace - прибрати останню, Esc - очистити
+> Klik do mapy přidá bod: vzdálenost a přibližná doba cesty. Pravé tlačítko nebo Backspace odebere poslední, Esc vymaže
+
+< Копіювати координати
+> Kopírovat souřadnice
+
+< Лінійка
+> Pravítko
+
+< Маршрут дорогами
+> Trasa po silnicích
+
+< Маршрут: 
+> Trasa: 
+
+< Маршрути: FOSSGIS (routing.openstreetmap.de), дані © OpenStreetMap · виправити карту
+> Trasy: FOSSGIS (routing.openstreetmap.de), data © OpenStreetMap · opravit mapu
+
+< Місто, адреса, місце чи координати
+> Město, adresa, místo nebo souřadnice
+
+< Наблизьте карту, щоб побачити відомі місця
+> Přibližte mapu, abyste viděli zajímavá místa
+
+< Немає зв'язку зі службою пошуку
+> Bez spojení s vyhledávací službou
+
+< Пам'ятки, музеї, парки й інші місця, про які є статті у Вікіпедії, - на видимій ділянці
+> Památky, muzea, parky a další místa s článkem na Wikipedii – ve viditelné oblasti
+
+< Перетягуйте карту, коліщатко - масштаб. «Лінійка» - відстань і час у дорозі; права кнопка на карті - інші дії.
+> Táhněte mapu, kolečko přibližuje. „Pravítko“ – vzdálenost a doba cesty; pravé tlačítko na mapě – další akce.
+
+< По прямій: {0}
+> Vzdušnou čarou: {0}
+
+< Поставте ще точку - з'явиться відстань і час у дорозі.
+> Přidejte další bod – zobrazí se vzdálenost a doba cesty.
+
+< Пошук на карті
+> Hledání na mapě
+
+< Пошук: Photon (komoot), дані © OpenStreetMap
+> Hledání: Photon (komoot), data © OpenStreetMap
+
+< Приблизно: пішки {0} · велосипедом {1} · авто {2}
+> Přibližně: pěšky {0} · na kole {1} · autem {2}
+
+< Пішки
+> Pěšky
+
+< Супутник
+> Satelit
+
+< Супутник Sentinel-2 - близько 10 м на піксель; детальніше - з ключем ArcGIS (кнопка з ключем угорі)
+> Satelit Sentinel-2 má asi 10 m na pixel; podrobněji s klíčem ArcGIS (tlačítko s klíčem nahoře)
+
+< Темна карта доріг - для темної теми й вечора
+> Tmavá silniční mapa – pro tmavý motiv a večer
+
+< Точка на карті
+> Bod na mapě
+
+< Центрувати тут
+> Vycentrovat sem
+
+< авто
+> auto
+
+< велосипедом
+> kolo
+
+< від дому {0}
+> {0} od domova
+
+< між цими точками маршруту не знайдено
+> mezi těmito body nebyla nalezena trasa
+
+< немає зв'язку з сервісом маршрутів
+> bez spojení se službou tras
+
+< пішки
+> pěšky
+
+< Автомобіль
+> Auto

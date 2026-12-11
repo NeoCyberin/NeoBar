@@ -5,6 +5,7 @@ Widgets sit at the top of the panel; click one to open its window. Order them wi
 | Widget | What it does |
 |---|---|
 | **Time & date** | Clock, calendar, public holidays (from date.nager.at), world holidays and international days (UN days, Chinese New Year, Passover, Hanukkah, Ramadan, Eid - marked without notifications), your own dates, alarms, timers, stopwatch, desktop clocks (digital, analog, calendar) - shown in the window as live previews, and each analog marking style (none, 12·3·6·9, 1–12, 1–12 and 13–24) has its own preview. Clock accuracy can be checked against a time server. |
+| **Maps** | Roads (OpenStreetMap) or satellite, place search, a ruler with distance and approximate travel time, a road route (car, bike, on foot), notable places nearby from Wikipedia articles. See *Maps* below. |
 | **Weather** | Current weather, hourly and weekly forecast, weather themes, European/American units. |
 | **System monitor** | CPU, GPU, RAM with graphs (and the integrated GPU, if any); *Specs*; *Devices* - devices and drivers (see [[Tools]]); *Tasks* - processes and services; *Analysis* - recording the load of an app (or a group with its children) or the whole-system history for the day. Temperatures can be shown in the tray as separate icons (Settings → System): CPU, GPU (edge, hotspot, memory), integrated GPU, drives - each in its own color. |
 | **Network** | Download/upload speed, ping, adapters, Wi-Fi, firewall switch. Diagnostics: ping, traceroute, ports; DNS check (a DNS server IP in the field - does it work and is it faster than yours; a site name - how different DNS servers see it; empty - do your DNS servers work); local network scan. |
@@ -15,6 +16,16 @@ Widgets sit at the top of the panel; click one to open its window. Order them wi
 | **Dice** | d4-d20, several dice at once, your own names for the sides, history. On the panel - a die of the chosen shape (flat outline) with the result. |
 | **QR code** | Text, link, Wi-Fi, contact, e-mail, SMS, phone, location; error correction level; logo in the centre; save as PNG or SVG. |
 | **Security** | Checks files, processes, autostart, services and settings; the *Encryption* tab - hashes, text and file encryption. See [[Tools]]. |
+
+## Maps
+
+- **Layers**: *Roads* - OpenStreetMap; *Satellite* - cloudless Sentinel-2 imagery (EOX, about 10 m per pixel). A more detailed satellite layer (down to single buildings) is Esri World Imagery with your own free ArcGIS key (the key button next to *Satellite*; the key is kept in the profile's `arcgis.key` file, Esri tiles are not saved to disk). *Dark* - a dark road map.
+- **Moving**: drag, the wheel or `+` `−` to zoom, double-click to zoom in, arrow keys to pan, the house button - to the place from the weather settings.
+- **Search**: a city, address, place name or coordinates (`50.45, 30.52`); Enter searches, there is no autocomplete.
+- **Ruler**: a click adds a point (up to 25), right-click or Backspace removes the last one, Esc clears. Below - the straight-line distance and approximate time on foot, by bike and by car (from the distance, offline). *Road route* builds a real route for the chosen mode and shows its length and time.
+- **Notable places**: landmarks, museums, parks and more that have Wikipedia articles in NeoBar's language - in the visible area from zoom 11. Click a marker for a description, *Wikipedia*, *From home to here* or *Add point*.
+- Right-click on the map: copy coordinates, measure from here, from home to here, center.
+- **Network and privacy**: only what is visible is loaded, and only while the window is open; search, routing and Wikipedia requests happen on your action and at most once a second; everything is cached in the `cache` folder (tiles up to 300 MB, the oldest are removed). Services: OpenStreetMap, EOX, Photon (komoot), FOSSGIS (routing.openstreetmap.de), Wikipedia - their credits are always shown at the bottom of the map.
 
 ## Widgets on the desktop
 

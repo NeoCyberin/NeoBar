@@ -124,6 +124,10 @@ sealed class Cfg
     public string City = L.T("Київ"), CityName = "";
     public double Lat = double.NaN, Lon = double.NaN;
     public bool LocAllow = false;      // користувач дозволив визначати розташування (інакше - лише вручну)
+    // «Карти»: супутник чи дороги, відомі місця, темна карта доріг, останній вигляд (0 - ще не відкривали)
+    public bool MapSat, MapPlaces, MapDark;
+    public double MapLat = double.NaN, MapLon = double.NaN;
+    public int MapZoom;
     public string LocMode = "manual";    // manual | auto (служба розташування Windows, інакше за IP)
     public string Country = "";        // код країни місця (для свят), визначається автоматично
     public bool Fahrenheit, Clock24 = true, ClockSec;
@@ -261,6 +265,7 @@ static class WidgetCatalog
     {
         new string[] { "clock", L.T("Час і дата"), L.T("Час і дата: годинник і календар зі святами, секундомір, таймери, будильники"), "0" },
         new string[] { "weather", L.T("Погода"), L.T("Погода: зараз, погодинно й на кілька днів"), "0" },
+        new string[] { "map", L.T("Карти"), L.T("Карти: дороги й супутник, пошук місць, відстань і приблизний час у дорозі, маршрут дорогами, відомі місця поруч"), "0" },
         new string[] { "perf", L.T("Монітор системи"), L.T("Монітор системи: навантаження й температури ЦП, відеокарти й пам'яті, характеристики, пристрої й драйвери, процеси й служби, аналіз програми й історія за добу"), "1" },
         new string[] { "net", L.T("Мережа"), L.T("Мережа: швидкість, пінг, адаптери й Wi-Fi, діагностика, брандмауер"), "1" },
         new string[] { "battery", L.T("Батарея"), L.T("Батарея: заряд, знос, цикли"), "1" },
@@ -402,6 +407,18 @@ static class Store
                 break;
             case "anim": cfg.Anim = B(val); break;
             case "secwatch": cfg.SecWatch = B(val); break;
+            case "mapsat": cfg.MapSat = B(val); break;
+            case "mapplaces": cfg.MapPlaces = B(val); break;
+            case "mapdark": cfg.MapDark = B(val); break;
+            case "mapview":
+            {
+                // широта, довгота, масштаб
+                string[] mv = val.Split(',');
+                double ml, mo; int mz;
+                if (mv.Length == 3 && double.TryParse(mv[0], NumberStyles.Float, CultureInfo.InvariantCulture, out ml) && double.TryParse(mv[1], NumberStyles.Float, CultureInfo.InvariantCulture, out mo) && int.TryParse(mv[2], out mz))
+                { cfg.MapLat = ml; cfg.MapLon = mo; cfg.MapZoom = Math.Max(2, Math.Min(19, mz)); }
+                break;
+            }
             case "secused": cfg.SecUsed = B(val); break;
 
             case "city": cfg.City = val; break;
@@ -565,6 +582,10 @@ static class Store
         sb.AppendLine("@hoverfx " + c.HoverFx);
         sb.AppendLine("@anim " + Yn(c.Anim));
         sb.AppendLine("@secwatch " + Yn(c.SecWatch));
+        sb.AppendLine("@mapsat " + Yn(c.MapSat));
+        sb.AppendLine("@mapplaces " + Yn(c.MapPlaces));
+        sb.AppendLine("@mapdark " + Yn(c.MapDark));
+        if (c.MapZoom > 0 && !double.IsNaN(c.MapLat)) sb.AppendLine("@mapview " + Num(c.MapLat) + "," + Num(c.MapLon) + "," + c.MapZoom);
         sb.AppendLine("@secused " + Yn(c.SecUsed));
         sb.AppendLine("@fshide " + Yn(c.FsHide));
         sb.AppendLine("@offernew " + Yn(c.OfferNew));
