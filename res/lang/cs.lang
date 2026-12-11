@@ -1630,9 +1630,6 @@
 < Найдовший кадр за останні 10 секунд.
 > Nejdelší snímek za posledních 10 sekund.
 
-< Затримка до сервера в мережевій грі, мс. Беруться з'єднання самої гри: для TCP - RTT від Windows, для UDP (більшість шутерів) - ICMP-пінг сервера, адресу якого видно з пакетів гри (потрібні права адміністратора). Якщо сервер не відповідає на ICMP, показується «—». Це не внутрішній пінг гри, а час до її сервера. У процес гри нічого не впроваджується.
-> Odezva na server v online hře, ms. Používají se vlastní spojení hry: pro TCP - RTT z Windows, pro UDP (většina stříleček) - ICMP ping serveru, jehož adresa je vidět v paketech hry (jsou nutná práva správce). Pokud server na ICMP neodpovídá, zobrazí se «—». Není to vnitřní ping hry, ale čas k jejímu serveru. Do procesu hry se nic nevkládá.
-
 < Температура найгарячішої точки відеочіпа (hotspot); зазвичай вища за основну.
 > Teplota nejteplejšího místa GPU (hotspot); obvykle vyšší než hlavní teplota.
 
@@ -12216,3 +12213,6 @@
 
 < Населені пункти (Enter - шукати все)
 > Obce (Enter – hledat vše)
+
+< Затримка до сервера в мережевій грі, мс. Беруться з'єднання самої гри: для TCP - RTT від Windows, для UDP (більшість шутерів) - ICMP-пінг сервера, адресу якого видно з пакетів гри (потрібні права адміністратора). Якщо сервер не відповідає на ICMP, береться RTT TCP-з'єднання гри з тим самим датацентром, а інакше - час до останнього вузла перед сервером (як tracert), позначений «≈». Це не внутрішній пінг гри, а час до її сервера. У процес гри нічого не впроваджується.
+> Odezva na server v online hře, ms. Používají se vlastní spojení hry: pro TCP - RTT z Windows, pro UDP (většina stříleček) - ICMP ping serveru, jehož adresa je vidět v paketech hry (jsou nutná práva správce). Pokud server na ICMP neodpovídá, použije se RTT TCP spojení hry se stejným datovým centrem, jinak čas k poslednímu uzlu před serverem (jako tracert), označený «≈». Není to vnitřní ping hry, ale čas k jejímu serveru. Do procesu hry se nic nevkládá.

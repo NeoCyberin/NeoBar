@@ -1630,9 +1630,6 @@
 < Найдовший кадр за останні 10 секунд.
 > Najdłuższa klatka z ostatnich 10 sekund.
 
-< Затримка до сервера в мережевій грі, мс. Беруться з'єднання самої гри: для TCP - RTT від Windows, для UDP (більшість шутерів) - ICMP-пінг сервера, адресу якого видно з пакетів гри (потрібні права адміністратора). Якщо сервер не відповідає на ICMP, показується «—». Це не внутрішній пінг гри, а час до її сервера. У процес гри нічого не впроваджується.
-> Opóźnienie do serwera w grze online, ms. Używane są własne połączenia gry: dla TCP - RTT z Windows, dla UDP (większość strzelanek) - ping ICMP serwera, którego adres widać w pakietach gry (wymagane uprawnienia administratora). Jeśli serwer nie odpowiada na ICMP, pokazywane jest «—». To nie jest wewnętrzny ping gry, ale czas do jej serwera. Nic nie jest wstrzykiwane do procesu gry.
-
 < Температура найгарячішої точки відеочіпа (hotspot); зазвичай вища за основну.
 > Temperatura najgorętszego miejsca GPU (hotspot); zwykle wyższa niż główna.
 
@@ -12216,3 +12213,6 @@
 
 < Населені пункти (Enter - шукати все)
 > Miejscowości (Enter – szukaj wszystkiego)
+
+< Затримка до сервера в мережевій грі, мс. Беруться з'єднання самої гри: для TCP - RTT від Windows, для UDP (більшість шутерів) - ICMP-пінг сервера, адресу якого видно з пакетів гри (потрібні права адміністратора). Якщо сервер не відповідає на ICMP, береться RTT TCP-з'єднання гри з тим самим датацентром, а інакше - час до останнього вузла перед сервером (як tracert), позначений «≈». Це не внутрішній пінг гри, а час до її сервера. У процес гри нічого не впроваджується.
+> Opóźnienie do serwera w grze online, ms. Używane są własne połączenia gry: dla TCP - RTT z Windows, dla UDP (większość strzelanek) - ping ICMP serwera, którego adres widać w pakietach gry (wymagane uprawnienia administratora). Jeśli serwer nie odpowiada na ICMP, używany jest RTT połączenia TCP gry z tym samym centrum danych, a w przeciwnym razie czas do ostatniego węzła przed serwerem (jak tracert), oznaczony «≈». To nie jest wewnętrzny ping gry, ale czas do jej serwera. Nic nie jest wstrzykiwane do procesu gry.
