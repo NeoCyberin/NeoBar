@@ -1630,9 +1630,6 @@
 < Найдовший кадр за останні 10 секунд.
 > O quadro mais longo dos últimos 10 segundos.
 
-< Затримка до сервера в мережевій грі, мс. Беруться з'єднання самої гри: для TCP - RTT від Windows, для UDP (більшість шутерів) - ICMP-пінг сервера, адресу якого видно з пакетів гри (потрібні права адміністратора). Якщо сервер не відповідає на ICMP, показується «—». Це не внутрішній пінг гри, а час до її сервера. У процес гри нічого не впроваджується.
-> Latência até o servidor em um jogo online, ms. São usadas as próprias conexões do jogo: para TCP - o RTT do Windows, para UDP (a maioria dos jogos de tiro) - um ping ICMP do servidor cujo endereço aparece nos pacotes do jogo (requer direitos de administrador). Se o servidor não responder ao ICMP, é mostrado «—». Não é o ping interno do jogo, mas o tempo até o servidor dele. Nada é injetado no processo do jogo.
-
 < Температура найгарячішої точки відеочіпа (hotspot); зазвичай вища за основну.
 > Temperatura do ponto mais quente da GPU (hotspot); geralmente maior que a principal.
 
@@ -12181,9 +12178,6 @@
 < Супутник Sentinel-2 - близько 10 м на піксель; детальніше - з ключем ArcGIS (кнопка з ключем угорі)
 > O satélite Sentinel-2 tem cerca de 10 m por pixel; mais detalhe com uma chave ArcGIS (botão de chave acima)
 
-< Темна карта доріг - для темної теми й вечора
-> Mapa de ruas escuro: para um tema escuro e à noite
-
 < Точка на карті
 > Ponto no mapa
 
@@ -12210,3 +12204,15 @@
 
 < Автомобіль
 > Carro
+
+< За часом
+> Pelo horário
+
+< Карта доріг: «За часом» - темна після заходу Сонця в місці з налаштувань погоди, світла вдень; або завжди світла чи темна. Клік - перемкнути
+> Mapa de ruas: “Pelo horário” – escuro após o pôr do sol no local das configurações do tempo, claro de dia; ou sempre claro ou escuro. Clique para alternar
+
+< Населені пункти (Enter - шукати все)
+> Localidades (Enter: buscar tudo)
+
+< Затримка до сервера в мережевій грі, мс. Беруться з'єднання самої гри: для TCP - RTT від Windows, для UDP (більшість шутерів) - ICMP-пінг сервера, адресу якого видно з пакетів гри (потрібні права адміністратора). Якщо сервер не відповідає на ICMP, береться RTT TCP-з'єднання гри з тим самим датацентром, а інакше - час до останнього вузла перед сервером (як tracert), позначений «≈». Це не внутрішній пінг гри, а час до її сервера. У процес гри нічого не впроваджується.
+> Latência até o servidor em um jogo online, ms. São usadas as próprias conexões do jogo: para TCP - o RTT do Windows, para UDP (a maioria dos jogos de tiro) - um ping ICMP do servidor cujo endereço aparece nos pacotes do jogo (requer direitos de administrador). Se o servidor não responder ao ICMP, usa-se o RTT da conexão TCP do jogo com o mesmo data center; caso contrário, o tempo até o último nó antes do servidor (como tracert), marcado com «≈». Não é o ping interno do jogo, mas o tempo até o servidor dele. Nada é injetado no processo do jogo.

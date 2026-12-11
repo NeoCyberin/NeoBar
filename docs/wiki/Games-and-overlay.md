@@ -10,6 +10,8 @@ Stats drawn over a game: FPS, frame times, GPU/CPU load and temperature, VRAM, R
 
 FPS, CPU temperature and some other readings need administrator rights.
 
+**Ping** is the time to the game's server (not the game's internal ping). The server is taken from the game's own connections; if it does not answer ICMP (common for cloud servers), the RTT of the game's TCP connection to the same data center is used, otherwise the time to the last responding hop on the way to the server (like tracert); such a value is shown with «≈» and is usually a little lower than the real one. IPv6-only servers are not supported yet.
+
 ## Game integration and anti-cheat
 
 *Game integration* injects the NeoBar library into the game process (hooks): frame limit, fullscreen replacement, drawing inside the frame. An anti-cheat may see this as tampering, and in an online game it can lead to an account ban.
