@@ -11779,15 +11779,6 @@
 < Поточний:
 > Aktuell:
 
-< Прибрати зі столу: приховати або в кошик
-> Vom Desktop entfernen: ausblenden oder in den Papierkorb
-
-< Прибрати нотатку з робочого столу?
-> Notiz vom Desktop entfernen?
-
-< Прихована лишається в списку нотаток; з кошика її можна відновити протягом {0} днів.
-> Eine ausgeblendete Notiz bleibt in der Notizliste; aus dem Papierkorb lässt sie sich innerhalb von {0} Tagen wiederherstellen.
-
 < Прихована нотатка нікуди не зникає - вона просто не займає місце на робочому столі.
 > Eine ausgeblendete Notiz verschwindet nicht - sie belegt nur keinen Platz auf dem Desktop.
 
@@ -12216,3 +12207,9 @@
 
 < Затримка до сервера в мережевій грі, мс. Беруться з'єднання самої гри: для TCP - RTT від Windows, для UDP (більшість шутерів) - ICMP-пінг сервера, адресу якого видно з пакетів гри (потрібні права адміністратора). Якщо сервер не відповідає на ICMP, береться RTT TCP-з'єднання гри з тим самим датацентром, а інакше - час до останнього вузла перед сервером (як tracert), позначений «≈». Це не внутрішній пінг гри, а час до її сервера. У процес гри нічого не впроваджується.
 > Latenz zum Server in einem Online-Spiel, ms. Es werden die eigenen Verbindungen des Spiels verwendet: für TCP die RTT von Windows, für UDP (die meisten Shooter) ein ICMP-Ping des Servers, dessen Adresse in den Paketen des Spiels zu sehen ist (Administratorrechte erforderlich). Antwortet der Server nicht auf ICMP, wird die RTT der TCP-Verbindung des Spiels zum selben Rechenzentrum verwendet, sonst die Zeit bis zum letzten Knoten vor dem Server (wie tracert), markiert mit «≈». Das ist nicht der interne Ping des Spiels, sondern die Zeit bis zu seinem Server. In den Spielprozess wird nichts geladen.
+
+< Приховати: зникне зі столу, лишиться в нотатках («Приховані»)
+> Ausblenden: verschwindet vom Desktop, bleibt in den Notizen („Ausgeblendet“)
+
+< У кошик: відновити можна протягом {0} днів
+> In den Papierkorb: innerhalb von {0} Tagen wiederherstellbar

@@ -11779,15 +11779,6 @@
 < Поточний:
 > Current:
 
-< Прибрати зі столу: приховати або в кошик
-> Remove from the desktop: hide or move to trash
-
-< Прибрати нотатку з робочого столу?
-> Remove the note from the desktop?
-
-< Прихована лишається в списку нотаток; з кошика її можна відновити протягом {0} днів.
-> A hidden note stays in the notes list; from the trash it can be restored within {0} days.
-
 < Прихована нотатка нікуди не зникає - вона просто не займає місце на робочому столі.
 > A hidden note doesn't go anywhere - it just doesn't take up space on the desktop.
 
@@ -12216,3 +12207,9 @@
 
 < Затримка до сервера в мережевій грі, мс. Беруться з'єднання самої гри: для TCP - RTT від Windows, для UDP (більшість шутерів) - ICMP-пінг сервера, адресу якого видно з пакетів гри (потрібні права адміністратора). Якщо сервер не відповідає на ICMP, береться RTT TCP-з'єднання гри з тим самим датацентром, а інакше - час до останнього вузла перед сервером (як tracert), позначений «≈». Це не внутрішній пінг гри, а час до її сервера. У процес гри нічого не впроваджується.
 > Latency to the server in an online game, ms. The game's own connections are used: for TCP - RTT from Windows, for UDP (most shooters) - an ICMP ping of the server whose address is seen in the game's packets (administrator rights required). If the server does not answer ICMP, the RTT of the game's TCP connection to the same data center is used, otherwise the time to the last hop before the server (like tracert), marked «≈». This is not the game's internal ping but the time to its server. Nothing is injected into the game process.
+
+< Приховати: зникне зі столу, лишиться в нотатках («Приховані»)
+> Hide: it leaves the desktop and stays in notes (“Hidden”)
+
+< У кошик: відновити можна протягом {0} днів
+> To trash: can be restored within {0} days
