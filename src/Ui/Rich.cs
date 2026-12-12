@@ -277,6 +277,21 @@ sealed class NoteBox : RichTextBox
 
     public void RaiseView() { if (ViewChanged != null) ViewChanged(this, EventArgs.Empty); }
 
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+
+    // RichEdit типово сам перемикає розкладку під текст біля курсора (IMF_AUTOKEYBOARD): посеред українського
+    // тексту перемкнули на англійську, а Shift+2 дає « " » замість @. Розкладку обирає лише користувач.
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        try
+        {
+            int o = SendMessage(Handle, 0x0479, IntPtr.Zero, IntPtr.Zero).ToInt32();      // EM_GETLANGOPTIONS
+            SendMessage(Handle, 0x0478, IntPtr.Zero, new IntPtr(o & ~0x0001));             // EM_SETLANGOPTIONS без IMF_AUTOKEYBOARD
+        }
+        catch (Exception skipEx) { SbLog.Skip(skipEx); }
+    }
+
     protected override CreateParams CreateParams
     {
         get

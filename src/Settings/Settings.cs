@@ -453,6 +453,13 @@ sealed partial class SettingsForm : Form, IGradHost
         }
     }
 
+    // місце, як його показують налаштування: чи користувач його тут змінив
+    string locSnap = "";
+    static string LocKey(Cfg x)
+    {
+        return x.Lat.ToString("R", CultureInfo.InvariantCulture) + "|" + x.Lon.ToString("R", CultureInfo.InvariantCulture) + "|" + x.City + "|" + x.LocMode;
+    }
+
     // all: «Готово» (усе); інакше «Застосувати»: панель (елементи, вигляд, пошук тощо) і поточна вкладка
     bool Apply(bool all)
     {
@@ -462,6 +469,18 @@ sealed partial class SettingsForm : Form, IGradHost
         if (!CheckSizes()) return false;
         // те, що змінюється наживо з розширених панелей, беремо з панелі, а не зі старої копії
         Cfg live = owner.Config;
+        // карта: шар, відомі місця, темна карта, останній вигляд - змінюються лише у вікні «Карти»
+        c.MapSat = live.MapSat; c.MapPlaces = live.MapPlaces; c.MapTheme = live.MapTheme;
+        c.MapLat = live.MapLat; c.MapLon = live.MapLon; c.MapZoom = live.MapZoom;
+        // розташування: поки налаштування відкриті, панель могла визначити його сама (авто, за IP чи службою Windows).
+        // Якщо тут місце не міняли - беремо свіже з панелі, інакше «Застосувати» (зміна теми тощо) повертало б старе
+        if (LocKey(c) == locSnap)
+        {
+            c.Lat = live.Lat; c.Lon = live.Lon; c.City = live.City; c.CityName = live.CityName; c.Country = live.Country;
+            if (tbCity.Text.Trim() != c.City.Trim()) { cityLast = c.City.Trim(); tbCity.Text = c.City; }
+            if (!double.IsNaN(c.Lat)) map.SetMark(c.Lat, c.Lon, false);
+            ShowMapText();
+        }
         c.Fahrenheit = live.Fahrenheit;
         c.PerfCpu = live.PerfCpu; c.PerfGpu = live.PerfGpu; c.PerfRam = live.PerfRam;
         c.Welcomed = !chWelcome.Checked; live.Welcomed = c.Welcomed;
@@ -474,6 +493,7 @@ sealed partial class SettingsForm : Form, IGradHost
             c.SeasonTheme = live.SeasonTheme; c.SeasonPrev = live.SeasonPrev; c.SeasonUntil = live.SeasonUntil;
         }
         themeWas = c.ThemeId;
+        locSnap = LocKey(c);
         foreach (Entry we in list)
             if (we.Kind == Kind.Widget) { string o = owner.WidgetOpt(we.Target); if (o != null) we.Opt = o; }
         try

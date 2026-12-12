@@ -43,7 +43,7 @@ sealed class NoteForm : Form
     int fmtBusy;                                        // >0: триває службове форматування (події виділення ігноруємо)
     bool emoDirty = true, emoQueued, emoForce, emoBusy;
     IntPtr titleHF = IntPtr.Zero;
-    readonly GlyphButton bAdd, bTheme, bLock, bClose, bB, bI, bU, bS, bL, bE, bZ, grip;
+    readonly GlyphButton bAdd, bTheme, bLock, bHide, bTrash, bB, bI, bU, bS, bL, bE, bZ, grip;
     readonly OpacityBar bar;
     readonly ToolTip tip = new ToolTip();
     bool ready;
@@ -117,12 +117,16 @@ sealed class NoteForm : Form
             if (bLock.LockBusy) return;
             bLock.AnimateLock(0f, 1f, 240, delegate { Notes.SetLocked(n, true); bLock.LockT = 0f; });
         };
-        bClose = new GlyphButton(Glyph.Close); bClose.Dock = DockStyle.Right; bClose.Width = Px(34);
-        bClose.Click += delegate { AskDelete(); };
+        // поруч із замком: сховати (лишається в списку «Приховані») і в кошик (відновлюється з кошика) - без питань, усе повертається
+        bHide = new GlyphButton(Glyph.Hide); bHide.Dock = DockStyle.Right; bHide.Width = Px(34);
+        bHide.Click += delegate { Notes.SetHidden(n, true); };
+        bTrash = new GlyphButton(Glyph.Trash); bTrash.Dock = DockStyle.Right; bTrash.Width = Px(34);
+        bTrash.Click += delegate { Notes.Trash(n); };
 
         headerPanel.Controls.Add(bar);
         headerPanel.Controls.Add(bLock);
-        headerPanel.Controls.Add(bClose);
+        headerPanel.Controls.Add(bHide);
+        headerPanel.Controls.Add(bTrash);
         headerPanel.Controls.Add(bTheme);
         headerPanel.Controls.Add(bAdd);
 
@@ -130,7 +134,8 @@ sealed class NoteForm : Form
         tip.SetToolTip(bTheme, L.T("Тема нотатки (права кнопка миші по шапці - теж)"));
         tip.SetToolTip(bar, L.T("Прозорість фону (текст лишається чітким)"));
         tip.SetToolTip(bLock, L.T("Закріпити текст на робочому столі"));
-        tip.SetToolTip(bClose, L.T("Прибрати зі столу: приховати або в кошик"));
+        tip.SetToolTip(bHide, L.T("Приховати: зникне зі столу, лишиться в нотатках («Приховані»)"));
+        tip.SetToolTip(bTrash, L.F("У кошик: відновити можна протягом {0} днів", Notes.TrashDays));
 
         // ----- панель інструментів -----
         toolbar = new BufPanel();
@@ -470,7 +475,7 @@ sealed class NoteForm : Form
         box.BackColor = body;
         vbar.Invalidate();
         Color hi = Notes.Contrast(head);
-        bAdd.Ink = hi; bTheme.Ink = hi; bLock.Ink = hi; bClose.Ink = hi; bar.Ink = hi;
+        bAdd.Ink = hi; bTheme.Ink = hi; bLock.Ink = hi; bHide.Ink = hi; bTrash.Ink = hi; bar.Ink = hi;
         bTheme.Fill = body;
         bTheme.Invalidate();
         bar.SetValue(Notes.OpacityOf(n));
@@ -812,7 +817,8 @@ sealed class NoteForm : Form
 
     void OnBoxKey(object s, KeyEventArgs e)
     {
-        if (!e.Control) return;
+        // AltGr - це Ctrl+Alt: так набирають @, ą, € тощо, і це не команда форматування
+        if (!e.Control || e.Alt) return;
         if (e.KeyCode == Keys.B) { ToggleStyle(FontStyle.Bold); e.SuppressKeyPress = true; e.Handled = true; }
         else if (e.KeyCode == Keys.I) { ToggleStyle(FontStyle.Italic); e.SuppressKeyPress = true; e.Handled = true; }
         else if (e.KeyCode == Keys.U) { ToggleStyle(FontStyle.Underline); e.SuppressKeyPress = true; e.Handled = true; }
@@ -1181,15 +1187,6 @@ sealed class NoteForm : Form
     }
 
     // хрестик: прибрати зі столу - сховати (лишиться в списку нотаток) або в кошик (відновлюється 30 днів)
-    void AskDelete()
-    {
-        int r = SbDialog.Ask(this, "NeoBar", L.T("Прибрати нотатку з робочого столу?") + "\n" +
-            L.F("Прихована лишається в списку нотаток; з кошика її можна відновити протягом {0} днів.", Notes.TrashDays),
-            L.T("Приховати"), L.T("У кошик"), L.T("Скасувати"));
-        if (r == 0) Notes.SetHidden(n, true);
-        else if (r == 1) Notes.Trash(n);
-    }
-
     // ---------- стани: редагування / закріплено ----------
 
     public void Prepare()

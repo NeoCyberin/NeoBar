@@ -11779,15 +11779,6 @@
 < Поточний:
 > Actual:
 
-< Прибрати зі столу: приховати або в кошик
-> Quitar del escritorio: ocultar o a la papelera
-
-< Прибрати нотатку з робочого столу?
-> ¿Quitar la nota del escritorio?
-
-< Прихована лишається в списку нотаток; з кошика її можна відновити протягом {0} днів.
-> Una nota oculta sigue en la lista de notas; desde la papelera se puede restaurar durante {0} días.
-
 < Прихована нотатка нікуди не зникає - вона просто не займає місце на робочому столі.
 > Una nota oculta no desaparece: simplemente no ocupa espacio en el escritorio.
 
@@ -12216,3 +12207,9 @@
 
 < Затримка до сервера в мережевій грі, мс. Беруться з'єднання самої гри: для TCP - RTT від Windows, для UDP (більшість шутерів) - ICMP-пінг сервера, адресу якого видно з пакетів гри (потрібні права адміністратора). Якщо сервер не відповідає на ICMP, береться RTT TCP-з'єднання гри з тим самим датацентром, а інакше - час до останнього вузла перед сервером (як tracert), позначений «≈». Це не внутрішній пінг гри, а час до її сервера. У процес гри нічого не впроваджується.
 > Latencia al servidor en un juego en línea, ms. Se usan las conexiones del propio juego: para TCP, el RTT de Windows; para UDP (la mayoría de shooters), un ping ICMP al servidor cuya dirección aparece en los paquetes del juego (se requieren permisos de administrador). Si el servidor no responde a ICMP, se usa el RTT de la conexión TCP del juego al mismo centro de datos y, si no, el tiempo hasta el último nodo antes del servidor (como tracert), marcado con «≈». No es el ping interno del juego, sino el tiempo hasta su servidor. No se inyecta nada en el proceso del juego.
+
+< Приховати: зникне зі столу, лишиться в нотатках («Приховані»)
+> Ocultar: desaparece del escritorio y queda en las notas («Ocultas»)
+
+< У кошик: відновити можна протягом {0} днів
+> A la papelera: se puede restaurar durante {0} días

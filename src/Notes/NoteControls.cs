@@ -11,7 +11,7 @@ using System.Windows.Forms;
 
 // Дрібні елементи керування нотаток: кнопки-піктограми, повзунок непрозорості, заокруглені поле й кнопка
 
-enum Glyph { Plus, Theme, Lock, Close, Bold, Italic, Underline, Strike, Bullets, Emoji, Size, Grip }
+enum Glyph { Plus, Theme, Lock, Close, Hide, Trash, Bold, Italic, Underline, Strike, Bullets, Emoji, Size, Grip }
 
 sealed class GlyphButton : Control
 {
@@ -95,6 +95,27 @@ sealed class GlyphButton : Control
                 case Glyph.Close:
                     g.DrawLine(pen, cx - u * 0.14f, cy - u * 0.14f, cx + u * 0.14f, cy + u * 0.14f);
                     g.DrawLine(pen, cx - u * 0.14f, cy + u * 0.14f, cx + u * 0.14f, cy - u * 0.14f);
+                    break;
+                case Glyph.Hide:
+                {
+                    // перекреслене око - сховати зі столу
+                    using (GraphicsPath ep = new GraphicsPath())
+                    {
+                        ep.AddBezier(cx - u * 0.22f, cy, cx - u * 0.1f, cy - u * 0.15f, cx + u * 0.1f, cy - u * 0.15f, cx + u * 0.22f, cy);
+                        ep.AddBezier(cx + u * 0.22f, cy, cx + u * 0.1f, cy + u * 0.15f, cx - u * 0.1f, cy + u * 0.15f, cx - u * 0.22f, cy);
+                        g.DrawPath(pen, ep);
+                    }
+                    g.DrawEllipse(pen, cx - u * 0.055f, cy - u * 0.055f, u * 0.11f, u * 0.11f);
+                    g.DrawLine(pen, cx - u * 0.2f, cy + u * 0.17f, cx + u * 0.2f, cy - u * 0.17f);
+                    break;
+                }
+                case Glyph.Trash:
+                    // кошик: кришка з ручкою й корпус із прорізами
+                    g.DrawLine(pen, cx - u * 0.2f, cy - u * 0.12f, cx + u * 0.2f, cy - u * 0.12f);
+                    g.DrawLines(pen, new PointF[] { new PointF(cx - u * 0.07f, cy - u * 0.12f), new PointF(cx - u * 0.07f, cy - u * 0.19f), new PointF(cx + u * 0.07f, cy - u * 0.19f), new PointF(cx + u * 0.07f, cy - u * 0.12f) });
+                    g.DrawLines(pen, new PointF[] { new PointF(cx - u * 0.15f, cy - u * 0.12f), new PointF(cx - u * 0.12f, cy + u * 0.2f), new PointF(cx + u * 0.12f, cy + u * 0.2f), new PointF(cx + u * 0.15f, cy - u * 0.12f) });
+                    g.DrawLine(pen, cx - u * 0.04f, cy - u * 0.04f, cx - u * 0.035f, cy + u * 0.12f);
+                    g.DrawLine(pen, cx + u * 0.04f, cy - u * 0.04f, cx + u * 0.035f, cy + u * 0.12f);
                     break;
                 case Glyph.Theme:
                 {
