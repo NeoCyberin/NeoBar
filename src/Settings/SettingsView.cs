@@ -248,6 +248,7 @@ sealed partial class SettingsForm
         SyncCompact();
 
         cityLast = c.City.Trim();
+        locSnap = LocKey(c);
         tbCity.Text = c.City;
         chLocAllow.Checked = c.LocAllow;
         rbAuto.Enabled = c.LocAllow;

@@ -133,6 +133,7 @@ sealed class MapWindow : SbWindow
         placesLater.Dispose();
         suggestLater.Stop();
         suggestLater.Dispose();
+        if (infoLater != null) { infoLater.Stop(); infoLater.Dispose(); }
         LL c = map.Center;
         C.MapLat = Math.Round(c.Lat, 5); C.MapLon = Math.Round(c.Lon, 5); C.MapZoom = map.Zoom;
         Save();
@@ -524,7 +525,19 @@ sealed class MapWindow : SbWindow
     }
 
     // координати під мишею змінилися - перемалювати лише рядок унизу
-    internal void MouseMoved() { if (!(ruler && pts.Count >= 2)) Invalidate(infoRect); }
+    // координати під мишею внизу - не частіше ~7 разів на секунду (а не на кожен піксель руху)
+    System.Windows.Forms.Timer infoLater;
+    internal void MouseMoved()
+    {
+        if (ruler && pts.Count >= 2) return;
+        if (infoLater == null)
+        {
+            infoLater = new System.Windows.Forms.Timer();
+            infoLater.Interval = 150;
+            infoLater.Tick += delegate { infoLater.Stop(); Invalidate(infoRect); };
+        }
+        if (!infoLater.Enabled) infoLater.Start();
+    }
 
     // ---------- спільне з картою ----------
     internal Pal Pl { get { return P; } }
@@ -1088,8 +1101,10 @@ sealed class MapCanvas : Control, ITileOwner
         }
         // підсвітка кнопок і відомих місць під курсором
         MapOnline.Place hv = PlaceAt(e.Location);
-        bool overChit = ChitAt(e.Location) >= 0, wasChit = ChitAt(old) >= 0;
-        if (hv != hover || overChit || wasChit) { hover = hv; Invalidate(); }
+        // перемальовуємо лише тоді, коли змінилося те, що під курсором (кнопка, картка, місце), а не на кожен рух
+        int ci = ChitAt(e.Location), co = ChitAt(old);
+        bool overChit = ci >= 0;
+        if (hv != hover || ci != co) { hover = hv; Invalidate(); }
         Cursor = overChit || hv != null || MarkAt(e.Location) ? Cursors.Hand : (w.ruler ? Cursors.Cross : Cursors.Default);
     }
 
