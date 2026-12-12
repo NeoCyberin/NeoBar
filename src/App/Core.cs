@@ -125,7 +125,8 @@ sealed class Cfg
     public double Lat = double.NaN, Lon = double.NaN;
     public bool LocAllow = false;      // користувач дозволив визначати розташування (інакше - лише вручну)
     // «Карти»: супутник чи дороги, відомі місця, темна карта доріг, останній вигляд (0 - ще не відкривали)
-    public bool MapSat, MapPlaces, MapDark;
+    public bool MapSat, MapPlaces;
+    public int MapTheme;               // карта доріг: 0 - за часом (темна вночі), 1 - світла, 2 - темна
     public double MapLat = double.NaN, MapLon = double.NaN;
     public int MapZoom;
     public string LocMode = "manual";    // manual | auto (служба розташування Windows, інакше за IP)
@@ -409,7 +410,7 @@ static class Store
             case "secwatch": cfg.SecWatch = B(val); break;
             case "mapsat": cfg.MapSat = B(val); break;
             case "mapplaces": cfg.MapPlaces = B(val); break;
-            case "mapdark": cfg.MapDark = B(val); break;
+            case "maptheme": cfg.MapTheme = val == "light" ? 1 : (val == "dark" ? 2 : 0); break;
             case "mapview":
             {
                 // широта, довгота, масштаб
@@ -584,7 +585,7 @@ static class Store
         sb.AppendLine("@secwatch " + Yn(c.SecWatch));
         sb.AppendLine("@mapsat " + Yn(c.MapSat));
         sb.AppendLine("@mapplaces " + Yn(c.MapPlaces));
-        sb.AppendLine("@mapdark " + Yn(c.MapDark));
+        sb.AppendLine("@maptheme " + (c.MapTheme == 1 ? "light" : (c.MapTheme == 2 ? "dark" : "auto")));
         if (c.MapZoom > 0 && !double.IsNaN(c.MapLat)) sb.AppendLine("@mapview " + Num(c.MapLat) + "," + Num(c.MapLon) + "," + c.MapZoom);
         sb.AppendLine("@secused " + Yn(c.SecUsed));
         sb.AppendLine("@fshide " + Yn(c.FsHide));

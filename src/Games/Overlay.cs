@@ -182,7 +182,7 @@ static class OverlayCfg
             case "low01": return L.T("FPS, нижче якого було 0.1% найповільніших кадрів: показує найрідкісніші, але помітні підвисання.");
             case "stutter": return L.T("Частка кадрів, що тривали помітно довше за сусідні (різкі підвисання).");
             case "maxft": return L.T("Найдовший кадр за останні 10 секунд.");
-            case "ping": return L.T("Затримка до сервера в мережевій грі, мс. Беруться з'єднання самої гри: для TCP - RTT від Windows, для UDP (більшість шутерів) - ICMP-пінг сервера, адресу якого видно з пакетів гри (потрібні права адміністратора). Якщо сервер не відповідає на ICMP, показується «—». Це не внутрішній пінг гри, а час до її сервера. У процес гри нічого не впроваджується.");
+            case "ping": return L.T("Затримка до сервера в мережевій грі, мс. Беруться з'єднання самої гри: для TCP - RTT від Windows, для UDP (більшість шутерів) - ICMP-пінг сервера, адресу якого видно з пакетів гри (потрібні права адміністратора). Якщо сервер не відповідає на ICMP, береться RTT TCP-з'єднання гри з тим самим датацентром, а інакше - час до останнього вузла перед сервером (як tracert), позначений «≈». Це не внутрішній пінг гри, а час до її сервера. У процес гри нічого не впроваджується.");
             case "ghot": return L.T("Температура найгарячішої точки відеочіпа (hotspot); зазвичай вища за основну.");
         }
         return "";
@@ -401,7 +401,7 @@ static class OvValues
             case "ctemp": return Sensors.F0(Sensors.CpuTemp, "°C");
             case "cpow": return Sensors.F0(Sensors.CpuPowerW, L.T(" Вт"));
             case "ram": return Sensors.RamTotalGb <= 0 ? "—" : Sensors.RamUsedGb.ToString("0.0", ic) + L.T(" ГБ");
-            case "ping": return D(GamePing.Current, "0", L.T(" мс"));
+            case "ping": return (GamePing.Approx && !float.IsNaN(GamePing.Current) ? "≈" : "") + D(GamePing.Current, "0", L.T(" мс"));
             case "game": return Games.CurrentName.Length > 0 ? Games.CurrentName : "—";
             case "time": return DateTime.Now.ToString("HH:mm");
         }

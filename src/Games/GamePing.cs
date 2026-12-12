@@ -11,7 +11,10 @@ using System.Threading;
 //    TCP: Windows сама веде RTT кожного з'єднання (GetPerTcpConnectionEStats) - беремо з'єднання гри з найбільшим трафіком.
 //    UDP (більшість шутерів): адресу сервера видно лише з пакетів, тому поки гра на передньому плані й показник ввімкнено,
 //    слухаємо вхідні UDP-пакети на портах гри (сирий сокет, потрібні права адміністратора) і пінгуємо ICMP той адрес,
-//    з якого йде найбільше даних. Якщо сервер не відповідає на ICMP - пінгу немає (показується «—»).
+//    з якого йде найбільше даних. Багато серверів (хмари, Riot, Epic тощо) на ICMP не відповідають - тоді:
+//      1) RTT TCP-з'єднання гри з тією ж мережею /24, якщо таке є (часто той самий датацентр);
+//      2) інакше - як tracert: один раз шукаємо найдальший маршрутизатор на шляху до сервера, що відповідає,
+//         і міряємо час до нього (пакет із TTL до цього вузла). Це трохи менше за справжній пінг - показується з «≈».
 //  Усе працює в окремому потоці, не частіше за раз на 2 с; коли показник не потрібен, потік і сокет закриваються.
 // ======================================================================
 static class GamePing
@@ -23,7 +26,8 @@ static class GamePing
     const int PathRodSize = 160, DataRodSize = 96;  // TCP_ESTATS_PATH_ROD_v0 (40 ULONG), TCP_ESTATS_DATA_ROD_v0
 
     public static volatile float Current = float.NaN;   // мс, NaN - пінгу немає
-    public static volatile string Source = "";          // звідки значення: «TCP» або «UDP»
+    public static volatile string Source = "";          // звідки значення: «TCP», «UDP» або «UDP≈» (до останнього вузла)
+    public static volatile bool Approx;                 // значення наближене (час до вузла перед сервером)
     static DateTime okAt = DateTime.MinValue;
 
     static readonly object gate = new object();
@@ -63,6 +67,7 @@ static class GamePing
                 if (p <= 0)
                 {
                     StopSniffer();
+                    hops.Clear();
                     Reset();
                     if (++idle > 8) break;              // показник не потрібен: потік закривається (з'явиться знову за потреби)
                     wake.WaitOne(1000);
@@ -70,7 +75,7 @@ static class GamePing
                 }
                 idle = 0;
                 try { Poll(p); } catch { Current = float.NaN; }
-                if ((DateTime.Now - okAt).TotalSeconds > 8) { Current = float.NaN; Source = ""; }
+                if ((DateTime.Now - okAt).TotalSeconds > 8) { Current = float.NaN; Source = ""; Approx = false; }
                 wake.WaitOne(2000);
             }
         }
@@ -83,7 +88,7 @@ static class GamePing
 
     static void Reset()
     {
-        lastBytes.Clear(); lastKey = ""; icmp.Clear(); Current = float.NaN; Source = "";
+        lastBytes.Clear(); lastKey = ""; icmp.Clear(); hopRtts.Clear(); Current = float.NaN; Source = ""; Approx = false;
     }
 
     // ---------- вибір з'єднання ----------
@@ -100,6 +105,7 @@ static class GamePing
     static string lastKey = "";
     static readonly List<float> icmp = new List<float>();
     static int icmpFails;
+    static DateTime icmpRetryAt;
 
     static void Poll(int p)
     {
@@ -116,13 +122,42 @@ static class GamePing
         // не стрибати між з'єднаннями: поточне лишається, поки воно живе й не набагато тихіше за найактивніше
         if (cur != null && cur.Delta > 0 && best != null && cur.Delta * 4 >= best.Delta) best = cur;
         if (best == null) return;
-        if (best.Key != lastKey) { lastKey = best.Key; icmp.Clear(); icmpFails = 0; }
+        if (best.Key != lastKey) { lastKey = best.Key; icmp.Clear(); hopRtts.Clear(); icmpFails = 0; }
 
         float v = float.NaN;
-        if (best.Tcp) v = best.Rtt;
-        else v = IcmpRtt(best.Ip);
-        if (!float.IsNaN(v)) { Current = v; Source = best.Tcp ? "TCP" : "UDP"; okAt = DateTime.Now; }
-        else if (!best.Tcp && ++icmpFails >= 3) { Current = float.NaN; Source = ""; }
+        string src = "";
+        bool approx = false;
+        if (best.Tcp) { v = best.Rtt; src = "TCP"; }
+        else
+        {
+            // сервер, що мовчить на ICMP, не пінгуємо щоразу (по 0.9 с) - перевіряємо знову раз на пів хвилини
+            if (icmpFails < 3 || DateTime.Now >= icmpRetryAt)
+            {
+                v = IcmpRtt(best.Ip);
+                if (float.IsNaN(v) && ++icmpFails >= 3) icmpRetryAt = DateTime.Now.AddSeconds(30);
+            }
+            if (!float.IsNaN(v)) src = "UDP";
+            else
+            {
+                v = SameNetTcp(list, best.Ip);
+                if (!float.IsNaN(v)) src = "TCP";
+                else
+                {
+                    v = HopRtt(best.Ip);
+                    if (!float.IsNaN(v)) { src = "UDP≈"; approx = true; }
+                }
+            }
+        }
+        if (!float.IsNaN(v)) { Current = v; Source = src; Approx = approx; okAt = DateTime.Now; }
+    }
+
+    // TCP-з'єднання гри з тією ж мережею /24, що й UDP-сервер (часто той самий датацентр): його RTT веде Windows
+    static float SameNetTcp(List<Cand> list, uint ip)
+    {
+        float best = float.NaN;
+        foreach (Cand c in list)
+            if (c.Tcp && !float.IsNaN(c.Rtt) && (c.Ip >> 8) == (ip >> 8) && (float.IsNaN(best) || c.Rtt < best)) best = c.Rtt;
+        return best;
     }
 
     // ---------- TCP ----------
@@ -360,12 +395,73 @@ static class GamePing
             {
                 PingReply r = pg.Send(a, 900);
                 if (r == null || r.Status != IPStatus.Success) return float.NaN;
-                icmp.Add(r.RoundtripTime);
-                while (icmp.Count > 3) icmp.RemoveAt(0);
                 icmpFails = 0;
-                List<float> s = new List<float>(icmp);
-                s.Sort();
-                return s[s.Count / 2];          // медіана останніх трьох: поодинокий сплеск не шарпає показник
+                return Median(icmp, r.RoundtripTime);
+            }
+        }
+        catch { return float.NaN; }
+    }
+
+    // медіана останніх трьох: поодинокий сплеск не шарпає показник
+    static float Median(List<float> l, float v)
+    {
+        l.Add(v);
+        while (l.Count > 3) l.RemoveAt(0);
+        List<float> s = new List<float>(l);
+        s.Sort();
+        return s[s.Count / 2];
+    }
+
+    // ---------- найдальший вузол, що відповідає (для серверів без ICMP) ----------
+    static readonly Dictionary<uint, int> hops = new Dictionary<uint, int>();     // сервер -> TTL найдальшого вузла, 0 - немає
+    static readonly List<float> hopRtts = new List<float>();
+    static readonly byte[] probe = new byte[32];
+
+    static IPAddress Addr(uint ip) { return new IPAddress(new byte[] { (byte)(ip >> 24), (byte)(ip >> 16), (byte)(ip >> 8), (byte)ip }); }
+
+    // як tracert, один раз на сервер: TTL 1, 2, 3… до найдальшого вузла, після якого 4 поспіль мовчать
+    static int Trace(uint ip)
+    {
+        IPAddress a = Addr(ip);
+        int last = 0, miss = 0;
+        using (Ping pg = new Ping())
+        {
+            for (int ttl = 1; ttl <= 30 && !stop && pid > 0; ttl++)
+            {
+                PingReply r = null;
+                try { r = pg.Send(a, 400, probe, new PingOptions(ttl, true)); } catch (Exception skipEx) { SbLog.Skip(skipEx); }
+                if (r != null && r.Status == IPStatus.Success) return ttl;          // сам сервер таки відповів
+                if (r != null && r.Status == IPStatus.TtlExpired) { last = ttl; miss = 0; }
+                else if (last > 0 && ++miss >= 4) break;
+            }
+        }
+        // лише домашній роутер чи провайдер поруч - така оцінка нічого не варта
+        return last >= 3 ? last : 0;
+    }
+
+    static float HopRtt(uint ip)
+    {
+        int ttl;
+        if (!hops.TryGetValue(ip, out ttl))
+        {
+            if (hops.Count > 32) hops.Clear();
+            ttl = Trace(ip);
+            hops[ip] = ttl;
+            if (SbLog.On(SbLog.Games)) SbLog.W(SbLog.Games, "пінг: сервер " + Addr(ip) + " не відповідає на ICMP, " + (ttl > 0 ? "міряю до вузла " + ttl : "відповідних вузлів немає"));
+        }
+        if (ttl <= 0) return float.NaN;
+        try
+        {
+            using (Ping pg = new Ping())
+            {
+                // .NET не дає час відповіді для «TTL вичерпано» - міряємо самі (похибка - частки мілісекунди)
+                System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
+                PingReply r = pg.Send(Addr(ip), 900, probe, new PingOptions(ttl, true));
+                double ms = sw.Elapsed.TotalMilliseconds;
+                if (r == null) return float.NaN;
+                if (r.Status == IPStatus.Success) return Median(hopRtts, r.RoundtripTime);
+                if (r.Status != IPStatus.TtlExpired) return float.NaN;
+                return Median(hopRtts, (float)Math.Round(ms));
             }
         }
         catch { return float.NaN; }

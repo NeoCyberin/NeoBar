@@ -134,6 +134,15 @@ static class Ico
                 case "check":
                     g.DrawLines(p, new PointF[] { new PointF(cx - h * 0.65f, cy + h * 0.05f), new PointF(cx - h * 0.15f, cy + h * 0.55f), new PointF(cx + h * 0.7f, cy - h * 0.5f) });
                     break;
+                case "sun":     // сонце: коло й промені
+                    g.DrawEllipse(p, cx - h * 0.36f, cy - h * 0.36f, h * 0.72f, h * 0.72f);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        double a = i * Math.PI / 4;
+                        float ca = (float)Math.Cos(a), sa = (float)Math.Sin(a);
+                        g.DrawLine(p, cx + ca * h * 0.6f, cy + sa * h * 0.6f, cx + ca * h * 0.9f, cy + sa * h * 0.9f);
+                    }
+                    break;
                 case "search":  // лупа
                     g.DrawEllipse(p, cx - h * 0.72f, cy - h * 0.72f, h * 1.15f, h * 1.15f);
                     g.DrawLine(p, cx + h * 0.28f, cy + h * 0.28f, cx + h * 0.82f, cy + h * 0.82f);

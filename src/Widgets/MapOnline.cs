@@ -76,12 +76,15 @@ static class MapOnline
         return true;
     }
 
-    public static List<Hit> Search(string q, LL near)
+    // places - лише населені пункти (підказки під час введення; Photon це дозволяє, на відміну від Nominatim)
+    public static List<Hit> Search(string q, LL near) { return Search(q, near, false); }
+
+    public static List<Hit> Search(string q, LL near, bool places)
     {
         List<Hit> r = new List<Hit>();
         // Photon знає назви англійською, німецькою й французькою; решта - місцеві назви
         string wl = WikiLang, pl = wl == "en" || wl == "de" || wl == "fr" ? wl : "default";
-        string url = "https://photon.komoot.io/api/?limit=8&lang=" + pl + "&q=" + Js.Esc(q.Trim());
+        string url = "https://photon.komoot.io/api/?limit=" + (places ? "6&osm_tag=place" : "8") + "&lang=" + pl + "&q=" + Js.Esc(q.Trim());
         if (!double.IsNaN(near.Lat)) url += "&lat=" + N(Math.Round(near.Lat, 2)) + "&lon=" + N(Math.Round(near.Lon, 2));
         object js = JsonLite.Parse(Get("photon", url, TimeSpan.FromDays(30)));
         foreach (object f in JsonLite.Arr(js, "features"))
@@ -113,6 +116,7 @@ static class MapOnline
                 case "state": h.Zoom = 7; break;
                 case "country": h.Zoom = 5; break;
             }
+            if (places && h.Zoom == 15) h.Zoom = 13;
             if (h.Name.Length > 0) r.Add(h);
         }
         return r;

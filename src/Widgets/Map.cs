@@ -51,6 +51,30 @@ static class MapMath
         return 2 * R * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
     }
 
+    // висота Сонця над обрієм, градуси (наближення NOAA, точність ~0.5° - для «день чи ніч» досить)
+    public static double SunElevation(double lat, double lon, DateTime utc)
+    {
+        double d = (utc - new DateTime(2000, 1, 1, 12, 0, 0, DateTimeKind.Utc)).TotalDays, rad = Math.PI / 180;
+        double g = (357.529 + 0.98560028 * d) * rad, q = 280.459 + 0.98564736 * d;
+        double ecl = (q + 1.915 * Math.Sin(g) + 0.020 * Math.Sin(2 * g)) * rad, e = (23.439 - 0.00000036 * d) * rad;
+        double ra = Math.Atan2(Math.Cos(e) * Math.Sin(ecl), Math.Cos(ecl)), dec = Math.Asin(Math.Sin(e) * Math.Sin(ecl));
+        double gmst = (18.697374558 + 24.06570982441908 * d) % 24 * 15;
+        double ha = (gmst + lon) * rad - ra;
+        return Math.Asin(Math.Sin(lat * rad) * Math.Sin(dec) + Math.Cos(lat * rad) * Math.Cos(dec) * Math.Cos(ha)) / rad;
+    }
+
+    // Темна карта доріг: «Авто» (типово) - за часом на ПК: після заходу Сонця в місці з налаштувань
+    // (сутінки, Сонце нижче -4°); місця немає - з 19:00 до 7:00. 1 - завжди світла, 2 - завжди темна.
+    public static bool DarkMap(Cfg c)
+    {
+        if (c == null) return false;
+        if (c.MapTheme == 1) return false;
+        if (c.MapTheme == 2) return true;
+        if (!double.IsNaN(c.Lat) && !double.IsNaN(c.Lon)) return SunElevation(c.Lat, c.Lon, DateTime.UtcNow) < -4;
+        int h = DateTime.Now.Hour;
+        return h >= 19 || h < 7;
+    }
+
     // метрів в одному пікселі на широті lat
     public static double MetersPerPx(double lat, int z) { return Math.Cos(lat * Math.PI / 180) * 2 * Math.PI * 6378137.0 / (TS * (1 << z)); }
 
@@ -540,10 +564,12 @@ sealed class MapView : Control, ITileOwner
     protected override void OnPaint(PaintEventArgs e)
     {
         Graphics g = e.Graphics;
-        g.Clear(BackColor);
+        NeoBar bar = ClockData.Bar;
+        bool dark = bar != null && MapMath.DarkMap(bar.Config);
+        g.Clear(dark ? Color.FromArgb(36, 40, 46) : BackColor);
         double left = cx - Width / 2.0, top = cy - Height / 2.0;
         HashSet<string> w = new HashSet<string>();
-        MapTiles.Paint(g, MapTiles.Roads, false, zoom, left, top, ClientRectangle, this, w);
+        MapTiles.Paint(g, MapTiles.Roads, dark, zoom, left, top, ClientRectangle, this, w);
         lock (wantLock) want = w;
         if (!double.IsNaN(MarkLat))
         {

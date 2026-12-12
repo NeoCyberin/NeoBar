@@ -19,9 +19,9 @@ Widgets sit at the top of the panel; click one to open its window. Order them wi
 
 ## Maps
 
-- **Layers**: *Roads* - OpenStreetMap; *Satellite* - cloudless Sentinel-2 imagery (EOX, about 10 m per pixel). A more detailed satellite layer (down to single buildings) is Esri World Imagery with your own free ArcGIS key (the key button next to *Satellite*; the key is kept in the profile's `arcgis.key` file, Esri tiles are not saved to disk). *Dark* - a dark road map.
+- **Layers**: *Roads* - OpenStreetMap; *Satellite* - cloudless Sentinel-2 imagery (EOX, about 10 m per pixel). A more detailed satellite layer (down to single buildings) is Esri World Imagery with your own free ArcGIS key (the key button next to *Satellite*; the key is kept in the profile's `arcgis.key` file, Esri tiles are not saved to disk). The road map is *By time* by default: dark after sunset at the place from the weather settings (the same for the location picker in settings), light during the day; the button on the right switches *By time* / *Light* / *Dark*.
 - **Moving**: drag, the wheel or `+` `−` to zoom, double-click to zoom in, arrow keys to pan, the house button - to the place from the weather settings.
-- **Search**: a city, address, place name or coordinates (`50.45, 30.52`); Enter searches, there is no autocomplete.
+- **Search**: a city, address, place name or coordinates (`50.45, 30.52`); from 3 letters towns and cities are suggested, Enter searches everything (streets, houses, places).
 - **Ruler**: a click adds a point (up to 25), right-click or Backspace removes the last one, Esc clears. Below - the straight-line distance and approximate time on foot, by bike and by car (from the distance, offline). *Road route* builds a real route for the chosen mode and shows its length and time.
 - **Notable places**: landmarks, museums, parks and more that have Wikipedia articles in NeoBar's language - in the visible area from zoom 11. Click a marker for a description, *Wikipedia*, *From home to here* or *Add point*.
 - Right-click on the map: copy coordinates, measure from here, from home to here, center.

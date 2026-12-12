@@ -45,7 +45,19 @@ sealed class MapWindow : SbWindow
     internal Cfg C { get { return Bar != null ? Bar.Config : cfg0; } }
 
     internal bool Sat { get { return C.MapSat; } }
-    internal bool Dark { get { return !C.MapSat && C.MapDark; } }
+    internal bool Dark { get { return !C.MapSat && MapMath.DarkMap(C); } }
+    bool darkWas;
+    internal bool hitsSuggest;                  // у списку - підказки під час введення, а не результати Enter
+    int suggestSeq;
+    System.Windows.Forms.Timer suggestLater;
+
+    // раз на хвилину: «Авто» перемикає карту на темну після заходу Сонця й назад уранці
+    protected override void OnTick()
+    {
+        if (DateTime.Now.Second != 0) return;
+        bool d = Dark;
+        if (d != darkWas) { darkWas = d; Redraw(); }
+    }
 
     // джерело шару: супутник Esri з ключем, інакше Sentinel-2; дороги - OpenStreetMap
     internal TileSrc Src
@@ -80,8 +92,21 @@ sealed class MapWindow : SbWindow
         tbSearch = MakeInput();
         tbSearch.KeyDown += delegate (object s, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; DoSearch(); }
+            if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; suggestLater.Stop(); DoSearch(); }
         };
+        // від 3 літер - підказки населених пунктів (пауза в наборі 450 мс, не частіше разу на секунду)
+        suggestLater = new System.Windows.Forms.Timer();
+        suggestLater.Interval = 450;
+        suggestLater.Tick += delegate { suggestLater.Stop(); Suggest(); };
+        TextBox tb = tbSearch;
+        tb.TextChanged += delegate
+        {
+            suggestLater.Stop();
+            suggestSeq++;
+            if (tb.Text.Trim().Length >= 3) suggestLater.Start();
+            else if (hitsSuggest) { hits = null; hitsSuggest = false; Redraw(); }
+        };
+        darkWas = !C.MapSat && MapMath.DarkMap(C);
         map = new MapCanvas(this);
         Controls.Add(map);
         System.Windows.Forms.Timer pl = placesLater = new System.Windows.Forms.Timer();
@@ -106,6 +131,8 @@ sealed class MapWindow : SbWindow
     {
         placesLater.Stop();
         placesLater.Dispose();
+        suggestLater.Stop();
+        suggestLater.Dispose();
         LL c = map.Center;
         C.MapLat = Math.Round(c.Lat, 5); C.MapLon = Math.Round(c.Lon, 5); C.MapZoom = map.Zoom;
         Save();
@@ -163,8 +190,35 @@ sealed class MapWindow : SbWindow
         });
     }
 
+    void Suggest()
+    {
+        string q = tbSearch.Text.Trim();
+        LL at;
+        if (q.Length < 3 || searchBusy || MapOnline.ParseCoords(q, out at)) return;
+        int seq = suggestSeq;
+        LL near = map.Center;
+        Util.Bg(delegate
+        {
+            List<MapOnline.Hit> got = null;
+            try { got = MapOnline.Search(q, near, true); }
+            catch (Exception ex) { SbLog.W(SbLog.Widgets, "карта: підказки - " + ex.Message); }
+            Ui(delegate
+            {
+                // поки чекали відповіді, текст змінився чи вже натиснули Enter - ці підказки застаріли
+                if (seq != suggestSeq || searchBusy || got == null) return;
+                if (got.Count == 0) { if (hitsSuggest) { hits = null; hitsSuggest = false; Redraw(); } return; }
+                hits = got;
+                hitsSuggest = true;
+                searchErr = "";
+                Redraw();
+            });
+        });
+    }
+
     void DoSearch()
     {
+        suggestSeq++;
+        hitsSuggest = false;
         string q = tbSearch.Text.Trim();
         if (q.Length == 0 || searchBusy) return;
         LL at;
@@ -203,6 +257,7 @@ sealed class MapWindow : SbWindow
     internal void Go(MapOnline.Hit h)
     {
         hits = null;
+        hitsSuggest = false;
         searchErr = "";
         mark = h;
         selPlace = null;
@@ -212,7 +267,7 @@ sealed class MapWindow : SbWindow
         Redraw();
     }
 
-    internal void ClearSearch() { hits = null; searchErr = ""; Redraw(); }
+    internal void ClearSearch() { hits = null; hitsSuggest = false; searchErr = ""; Redraw(); }
 
     internal void SelectPlace(MapOnline.Place p) { selPlace = p; selPoint = false; Redraw(); }
 
@@ -392,8 +447,8 @@ sealed class MapWindow : SbWindow
         });
         Tip(new Rectangle(x, r.Y, w4, th), L.T("Пам'ятки, музеї, парки й інші місця, про які є статті у Вікіпедії, - на видимій ділянці"));
         x += w4 + Px(4);
-        // темна карта (лише дороги) - праворуч
-        string t5 = L.T("Темна");
+        // карта доріг: за часом / світла / темна - праворуч, клік перемикає по колу
+        string t5 = C.MapTheme == 1 ? L.T("Світла") : (C.MapTheme == 2 ? L.T("Темна") : L.T("За часом"));
         int w5 = ChipW(t5);
         if (x + w5 <= r.Right)
         {
@@ -403,8 +458,8 @@ sealed class MapWindow : SbWindow
                 using (SolidBrush b = new SolidBrush(Util.Blend(P.Bg, P.Card, 0.5f))) Util.FillRound(g, b, dr, Math.Min(P.Rad, dr.Height / 2));
                 TxtC(g, t5, F, dr, Util.Blend(P.Bg, P.Sub, 0.5f));
             }
-            else GChip(g, dr, "#moon", t5, C.MapDark, delegate { C.MapDark = !C.MapDark; Save(); Redraw(); });
-            Tip(dr, L.T("Темна карта доріг - для темної теми й вечора"));
+            else GChip(g, dr, C.MapTheme == 1 ? "sun" : "#moon", t5, Dark, delegate { C.MapTheme = (C.MapTheme + 1) % 3; darkWas = Dark; Save(); Redraw(); });
+            Tip(dr, L.T("Карта доріг: «За часом» - темна після заходу Сонця в місці з налаштувань погоди, світла вдень; або завжди світла чи темна. Клік - перемкнути"));
         }
 
         // карта
@@ -882,7 +937,7 @@ sealed class MapCanvas : Control, ITileOwner
         List<MapOnline.Hit> hits = w.hits;
         int rh = Px(46), n = hits != null ? Math.Min(6, hits.Count) : 0;
         Rectangle card = CardBox(g, P, Px(38) + Math.Max(1, n) * rh + Px(6));
-        string head = w.searchBusy ? L.T("Шукаю…") : (n > 0 ? L.F("Знайдено: {0}", hits.Count) : w.searchErr);
+        string head = w.searchBusy ? L.T("Шукаю…") : (n > 0 ? (w.hitsSuggest ? L.T("Населені пункти (Enter - шукати все)") : L.F("Знайдено: {0}", hits.Count)) : w.searchErr);
         TextRenderer.DrawText(g, head, w.FontB, new Rectangle(card.X + Px(12), card.Y + Px(6), card.Width - Px(48), Px(26)), w.searchErr.Length > 0 && n == 0 ? P.Warn : P.Fg, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         CloseX(g, P, card, w.ClearSearch);
         for (int i = 0; i < n; i++)
@@ -1065,7 +1120,7 @@ sealed class MapCanvas : Control, ITileOwner
             if (MarkAt(e.Location)) { w.selPlace = null; w.selPoint = false; w.Redraw(); return; }
             if (w.ruler) { w.AddPoint(LLAt(e.Location)); return; }
             // поза лінійкою клік закриває відкриту картку, а вже наступний - показує точку
-            if (w.selPlace != null || w.selPoint || w.hits != null) { w.selPlace = null; w.selPoint = false; w.hits = null; w.searchErr = ""; w.Redraw(); return; }
+            if (w.selPlace != null || w.selPoint || w.hits != null) { w.selPlace = null; w.selPoint = false; w.ClearSearch(); return; }
             w.SelectPoint(LLAt(e.Location));
             return;
         }
